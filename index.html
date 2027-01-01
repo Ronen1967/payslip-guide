@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>תלוש שכר אינטראקטיבי מלא (3 עמודים) — תבנית חינוכית ומחשבון</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            hilan: {
+              navy: '#1e3a5f',
+              slate: '#334155',
+              light: '#f1f5f9',
+              border: '#cbd5e1'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+    /* Authentic A4-proportioned payslip sheet */
+    .payslip-page {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    /* Interactive clickable rows & cells */
+    .click-item {
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .click-item:hover {
+      background-color: #e0f2fe !important;
+    }
+    .click-item:hover .info-dot {
+      opacity: 1;
+    }
+    .info-dot {
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #1e3a5f;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      margin-right: 4px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    /* Group Highlighting Colors */
+    .hl-regular { background-color: #ccfbf1 !important; box-shadow: inset 3px 0 0 0 #0d9488; }
+    .hl-gemel   { background-color: #fef3c7 !important; box-shadow: inset 3px 0 0 0 #d97706; }
+    .hl-kh      { background-color: #e0e7ff !important; box-shadow: inset 3px 0 0 0 #4f46e5; }
+    .hl-impute  { background-color: #f3e8ff !important; box-shadow: inset 3px 0 0 0 #9333ea; }
+    .hl-deduct  { background-color: #ffe4e6 !important; box-shadow: inset 3px 0 0 0 #e11d48; }
+
+    /* Search pulse animation */
+    @keyframes searchPulse {
+      0%, 100% { background-color: #fef08a; box-shadow: inset 0 0 0 2px #ca8a04; }
+      50% { background-color: #fde047; box-shadow: inset 0 0 0 2px #a16207; }
+    }
+    .search-hit {
+      animation: searchPulse 1.1s ease-in-out 2;
+      background-color: #fef08a !important;
+      box-shadow: inset 3px 0 0 0 #ca8a04;
+    }
+
+    /* Compact authentic table cells */
+    .ps-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .ps-table th {
+      background-color: #f1f5f9;
+      color: #1e3a5f;
+      font-weight: 700;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .ps-table td {
+      padding: 3px 6px;
+      border: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .ps-section-title {
+      background-color: #1e3a5f;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ps-sub-header td {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 6px;
+    }
+    .ps-total-row td {
+      background-color: #f8fafc;
+      font-weight: 700;
+      border-top: 1.5px solid #64748b;
+      border-bottom: 1.5px solid #64748b;
+    }
+
+    /* Modal Animation */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-card { animation: modalIn 0.18s ease-out forwards; }
+
+    /* Print Styles */
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .payslip-page {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        page-break-after: always;
+      }
+      .payslip-page:last-child { page-break-after: auto; }
+      .info-dot { display: none !important; }
+      .page-hidden-print { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY TOOLBAR ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <!-- Row 1: Title + Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight">תלוש שכר אינטראקטיבי מלא (3 עמודים)</h1>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40">
+                תבנית לימודית · ללא נתונים אמיתיים
+              </span>
+              <span id="modeStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 border border-slate-600">
+                תבנית ריקה
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">לחצו על כל שורה בתלוש להסבר מפורט ונוסחה • השתמשו במחשבון כדי למלא את כל 3 העמודים אוטומטית</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="toggleDrawer()" id="btnToggleDrawer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>הזן נתוני בסיס</span>
+          </button>
+          <button onclick="loadRoundExample()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+            מלא דוגמה עגולה
+          </button>
+          <button onclick="resetToBlank()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500 transition cursor-pointer">
+            נקה לתבנית ריקה
+          </button>
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer hidden sm:inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>הדפסה / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Page Tabs + Search + Highlight Pills -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-1.5 border-t border-slate-800">
+        <!-- View Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+          <button data-view="all" onclick="setView('all')" class="view-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white whitespace-nowrap cursor-pointer">כל 3 העמודים</button>
+          <button data-view="1" onclick="setView('1')" class="view-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">עמוד 1: תשלומים וזקיפות</button>
+          <button data-view="2" onclick="setView('2')" class="view-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">עמוד 2: מסים, קופות ומצטברים</button>
+          <button data-view="3" onclick="setView('3')" class="view-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">עמוד 3: חוק הגנת השכר</button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full lg:w-64 shrink-0">
+          <input id="searchBox" type="text" oninput="handleSearch(this.value)" placeholder="חיפוש סמל או מונח (למשל: 253, 499, מחוג)..."
+            class="w-full bg-slate-800 border border-slate-600 rounded-lg pr-8 pl-2.5 py-1 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-400" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <!-- Row 3: Interactive Group Highlight Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+        <span class="text-slate-400 shrink-0 ml-1">הדגשת קבוצה:</span>
+        <button data-hl="none" onclick="setHighlight('none')" class="hl-pill px-2.5 py-0.5 rounded-full font-bold bg-slate-200 text-slate-900 whitespace-nowrap cursor-pointer">ללא הדגשה</button>
+        <button data-hl="regular" onclick="setHighlight('regular')" class="hl-pill px-2.5 py-0.5 rounded-full font-semibold bg-teal-900/60 text-teal-200 border border-teal-500/40 whitespace-nowrap cursor-pointer">מרכיבי שכר רגיל (010)</button>
+        <button data-hl="gemel" onclick="setHighlight('gemel')" class="hl-pill px-2.5 py-0.5 rounded-full font-semibold bg-amber-900/60 text-amber-200 border border-amber-500/40 whitespace-nowrap cursor-pointer">בסיס קופ״ג 216 — שכר למחוג</button>
+        <button data-hl="kh" onclick="setHighlight('kh')" class="hl-pill px-2.5 py-0.5 rounded-full font-semibold bg-indigo-900/60 text-indigo-200 border border-indigo-500/40 whitespace-nowrap cursor-pointer">בסיס קרן השתלמות (323)</button>
+        <button data-hl="impute" onclick="setHighlight('impute')" class="hl-pill px-2.5 py-0.5 rounded-full font-semibold bg-purple-900/60 text-purple-200 border border-purple-500/40 whitespace-nowrap cursor-pointer">זקיפות וגילום מס</button>
+        <button data-hl="deduct" onclick="setHighlight('deduct')" class="hl-pill px-2.5 py-0.5 rounded-full font-semibold bg-rose-900/60 text-rose-200 border border-rose-500/40 whitespace-nowrap cursor-pointer">ניכויי חובה והתחייבות</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CALCULATOR SLIDE-OVER DRAWER ==================== -->
+  <div id="calcDrawerBackdrop" onclick="toggleDrawer()" class="no-print fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden"></div>
+  <aside id="calcDrawer" class="no-print fixed top-0 left-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col border-r border-slate-200">
+    <!-- Drawer Header -->
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-extrabold">מחשבון נתוני בסיס (חישוב אוטומטי)</h2>
+        <p class="text-[11px] text-slate-300">כל הקלדה מעדכנת את כל 3 עמודי התלוש בזמן אמת</p>
+      </div>
+      <button onclick="toggleDrawer()" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-white cursor-pointer">✕</button>
+    </div>
+
+    <!-- Disclaimer Note inside Drawer -->
+    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-[11px] text-amber-900 leading-snug">
+      <strong>שימו לב:</strong> חישובי מס הכנסה, ביטוח לאומי, בריאות וגילום משתמשים בנוסחאות <strong>סימולציה פרוגרסיביות משוערות</strong> (נק׳ זיכוי ~242 ₪, תקרת קה״ש 15,712 ₪, תקרת ב״ל ~51,910 ₪, שכר מינימום 2026: 6,443.85 ₪ / 34.64 ₪) ואינם מחליפים ייעוץ שכר רשמי.
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 text-[11px] font-bold">
+      <button data-dtab="base" onclick="setDrawerTab('base')" class="dtab py-2.5 border-b-2 border-blue-600 text-blue-700 bg-white cursor-pointer">בסיס ומשרה</button>
+      <button data-dtab="var" onclick="setDrawerTab('var')" class="dtab py-2.5 border-b-2 border-transparent text-slate-600 cursor-pointer">משתנים ומשמרות</button>
+      <button data-dtab="exp" onclick="setDrawerTab('exp')" class="dtab py-2.5 border-b-2 border-transparent text-slate-600 cursor-pointer">הוצאות וגילום</button>
+      <button data-dtab="tax" onclick="setDrawerTab('tax')" class="dtab py-2.5 border-b-2 border-transparent text-slate-600 cursor-pointer">מסים וקופות</button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+      <!-- Populated dynamically once on load so inputs stay focused during typing -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+      <button onclick="loadRoundExample()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">מלא דוגמה עגולה</button>
+      <button onclick="resetToBlank()" class="flex-1 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">נקה הכל</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN PAYSLIP PAGES CONTAINER ==================== -->
+  <main class="flex-1 px-2 sm:px-5 py-5 space-y-6" id="payslipContainer">
+    <!-- Rendered dynamically by JS -->
+  </main>
+
+  <!-- ==================== EXPLANATION MODAL ==================== -->
+  <div id="explainModal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]" onclick="closeExplainModal()"></div>
+    <div class="modal-card relative z-10 bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div id="modalBadges" class="flex items-center gap-1.5 flex-wrap"></div>
+        <button onclick="closeExplainModal()" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 text-white flex items-center justify-center text-sm cursor-pointer shrink-0">✕</button>
+      </div>
+      <!-- Modal Content -->
+      <div id="modalContent" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+      <!-- Modal Footer: Prev / Next / Close -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button onclick="navigateModal(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">→ הקודם</button>
+          <button onclick="navigateModal(1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">הבא ←</button>
+        </div>
+        <button onclick="closeExplainModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white cursor-pointer">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CONSTANTS & DEFAULT BLANK INPUTS
+    // -------------------------------------------------------------------------
+    const STATUTORY = {
+      minWageMonthly: 6443.85,
+      minWageHourly: 34.64,
+      creditPointValue: 242,
+      khCeiling: 15712,
+      blReducedCap: 7522,
+      blMaxCap: 51910,
+      default253Fixed: 18.41
+    };
+
+    const BLANK_INPUTS = {
+      // Tab 1: בסיס ומשרה
+      month: 6,
+      scale: 0,
+      managerialPct: 0,
+      seniorityAmt: 0,
+      supp2016: 0,
+      supp2023: 0,
+      effort: 0,
+      degreeA: 0,
+      degreeB: 0,
+      recuperation: 0,
+      standardHours: 173.33,
+      workDays: 0,
+      vacationDays: 0,
+      sickDays: 0,
+      trainingDays: 0,
+      // Tab 2: משתנים ומשמרות
+      h110: 0,
+      h112: 0,
+      h120: 0,
+      h129: 0,
+      h140: 0,
+      d165: 0,
+      d164: 0,
+      inc150: 0,
+      inc152: 0,
+      inc155: 0,
+      noAbs019: 0,
+      standby028: 0,
+      d221: 0,
+      // Tab 3: הוצאות, זקיפות וגילום
+      phoneUnits: 0,
+      carAmt: 0,
+      mealOT: 0,
+      mealNightUnits: 0,
+      milkUnits: 0,
+      carLicense230: 0,
+      grossUp496: 0,
+      z244: 0,
+      z331: 0,
+      z377: 0,
+      z379: 0,
+      z395: 0,
+      z1242: 0,
+      z2287: 0,
+      z2396: 0,
+      z3159: 0,
+      z3242: 0,
+      // Tab 4: מסים, קופות והתחייבות
+      creditsResident: 2.25,
+      creditsExtra: 0,
+      budgetaryBaseOverride: 0,
+      khSupplement: 0,
+      gemelEmpPct: 7.0,
+      gemelErPct: 7.5,
+      fixed253: 18.41,
+      pensionFix2236: 0,
+      breakfastQty: 0,
+      lunchQty: 0,
+      packedQty: 0,
+      healthPkg: false,
+      dentalPkg: false,
+      unionFeeAmt: 0,
+      prevVacBal: 0,
+      prevSickBal: 0
+    };
+
+    const ROUND_EXAMPLE_INPUTS = {
+      ...BLANK_INPUTS,
+      month: 6,
+      scale: 10000,
+      managerialPct: 5,
+      seniorityAmt: 2000,
+      supp2016: 400,
+      supp2023: 500,
+      effort: 300,
+      degreeA: 400,
+      degreeB: 900,
+      recuperation: 1000,
+      standardHours: 173.33,
+      workDays: 18,
+      vacationDays: 2,
+      sickDays: 1,
+      trainingDays: 1,
+      h110: 20,
+      h112: 8,
+      h120: 4,
+      h129: 6,
+      h140: 60,
+      d165: 2,
+      d164: 1,
+      inc150: 3000,
+      inc152: 400,
+      inc155: 600,
+      noAbs019: 800,
+      standby028: 500,
+      d221: 1,
+      phoneUnits: 400,
+      carAmt: 2500,
+      mealOT: 300,
+      mealNightUnits: 8,
+      milkUnits: 12,
+      carLicense230: 0,
+      grossUp496: 500,
+      z244: 100,
+      z331: 0,
+      z377: 50,
+      z379: 30,
+      z395: 70,
+      z1242: 0,
+      z2287: 120,
+      z2396: -80,
+      z3159: 0,
+      z3242: 400,
+      creditsResident: 2.25,
+      creditsExtra: 2.0,
+      budgetaryBaseOverride: 0,
+      khSupplement: 500,
+      gemelEmpPct: 7.0,
+      gemelErPct: 7.5,
+      fixed253: 18.41,
+      pensionFix2236: -300,
+      breakfastQty: 4,
+      lunchQty: 4,
+      packedQty: 1,
+      healthPkg: true,
+      dentalPkg: true,
+      unionFeeAmt: 200,
+      prevVacBal: 30,
+      prevSickBal: 200
+    };
+
+    const FICTIONAL_IDENTITY = {
+      company: 'חברת האנרגיה לדוגמה בע״מ, רח׳ הדוגמה 1, עיר לדוגמה 0000000',
+      dedFile: '900000000',
+      compNum: '10000000',
+      empNum: '12345678',
+      name: 'ישראל ישראלי',
+      idNum: '000000000',
+      unit: 'אגף תפעול לדוגמה · תחנת ייצור א׳',
+      bank: '12',
+      branch: '345',
+      account: '678901',
+      gender: 'זכר',
+      marital: 'נשוי/אה',
+      spouseIncome: 'כן',
+      hmo: 'קופת חולים לדוגמה',
+      union: 'הסתדרות כללית',
+      blType: 'רגיל',
+      taxMethod: 'מס חודשי מצטבר',
+      agreement: 'משמרת - לדוגמה',
+      role: 'עובד משמרת (דוגמה)',
+      status: 'קבוע',
+      rating: 'הנדסאים וטכנאים',
+      grade: 'דרגה 40 (01/01/2020)',
+      extraGrade: 'כוכב (01/01/2018)',
+      jobPct: '100.00%',
+      startDate: '01/01/2010',
+      retireDate: '01/01/2040',
+      seniorityYrs: '16.50'
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. STATE
+    // -------------------------------------------------------------------------
+    let state = {
+      isBlank: true,
+      view: 'all', // 'all' | '1' | '2' | '3'
+      drawerOpen: false,
+      drawerTab: 'base',
+      highlight: 'none', // 'none' | 'regular' | 'gemel' | 'kh' | 'impute' | 'deduct'
+      searchQuery: '',
+      inputs: { ...BLANK_INPUTS },
+      activeModalKey: null
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. EXPLANATIONS DICTIONARY (90+ entries covering ALL 3 pages)
+    // -------------------------------------------------------------------------
+    // tags: { t: tax, bl: bituach leumi, g216: gemel 216, kh: keren hishtalmut, r010: regular 010 }
+    // groups: array of highlight groups ['regular','gemel','kh','impute','deduct']
+    const EXPLANATIONS = {
+      hdr_main: { page: 1, cat: 'כותרת התלוש', code: 'כותרת', title: 'פרטי מעסיק, עובד ותקופת שכר', desc: 'חלק זה מזהה את המעסיק (תיק ניכויים ומספר חברה), את העובד (מספר עובד, ת״ז ויחידה) ואת חודש השכר. במצב תבנית ריקה כל הפרטים האישיים מוסתרים.', formula: 'נתוני זיהוי ארגוניים קבועים.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      hdr_bank: { page: 1, cat: 'פרטי בנק', code: 'בנק', title: 'פרטי חשבון הבנק להעברת הנטו', desc: 'הבנק, הסניף ומספר החשבון שאליהם מועבר סכום ה"נטו לתשלום". מומלץ לוודא שפרטי החשבון נכונים לאחר כל שינוי בנק.', formula: 'נתון מערכת שהוזן במחלקת השכר.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+
+      // Summary strip
+      sum_gross: { page: 1, cat: 'ריכוז נתונים', code: 'סה״כ', title: 'סך-כל התשלומים (ברוטו)', desc: 'סכום כל התשלומים הכספיים בתלוש לפני ניכויי מסים, קופות גמל והתחייבויות. אינו כולל זקיפות שכר.', formula: 'תשלומי משרה + ש״נ ומאמץ + הוצאות + תקופתיים + תשלומים אחרים.', tags: { t:'כן', bl:'כן', g216:'חלקי', kh:'חלקי', r010:'—' }, groups: [], live: c => `משרה (${f(c.totJob)}) + ש״נ (${f(c.totOT)}) + הוצאות (${f(c.totExp)}) + תקופתיים (${f(c.totPer)}) + אחרים (${f(c.totOth)}) = ${f(c.totalPayments)}` },
+      sum_tax: { page: 1, cat: 'ריכוז נתונים', code: 'חובה', title: 'ניכויי חובה - מסים', desc: 'סך המסים המנוכים על פי חוק: מס הכנסה, ביטוח לאומי, ביטוח בריאות ודמי חבר הסתדרות.', formula: 'מס הכנסה + ביטוח לאומי + ביטוח בריאות + דמי חבר.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'], live: c => `${f(c.incomeTax)} + ${f(c.blTax)} + ${f(c.healthTax)} + ${f(c.unionDues)} = ${f(c.totalMandatoryTax)}` },
+      sum_add_tax: { page: 1, cat: 'ריכוז נתונים', code: 'חובה+', title: 'ניכויי חובה נוספים (מסים מגולמים)', desc: 'מסים בגין הטבות שהמעסיק מגלם עבורך (סמלים 581, 582, 584). מקזזים בדיוק את סעיף 497 "גילום ברוטו" כדי שהנטו שלך לא ייפגע.', formula: '581 + 582 + 584 (= 497 גילום ברוטו).', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute','deduct'], live: c => `${f(c.n581)} + ${f(c.n582)} + ${f(c.n584)} = ${f(c.totalAdditionalMandatory)}` },
+      sum_prov_emp: { page: 1, cat: 'ריכוז נתונים', code: 'גמל', title: 'קופות גמל בהסכם (חלק עובד)', desc: 'סך כל ההפרשות היורדות משכר העובד לחיסכון פנסיוני, קופת גמל, ריזיקו וקרן השתלמות.', formula: '010 (2%) + 559 (2%) + 153 (ריזיקו) + 216 (עובד) + 323 (2.5%).', tags: { t:'זיכוי 35%', bl:'לא', g216:'—', kh:'—', r010:'לא' }, groups: ['deduct'], live: c => `${f(c.f010Emp)} + ${f(c.f559Emp)} + ${f(c.f153Emp)} + ${f(c.f216Emp)} + ${f(c.f323Emp)} = ${f(c.totalEmployeeProvident)}` },
+      sum_net_salary: { page: 1, cat: 'ריכוז נתונים', code: 'נטו', title: 'שכר נטו', desc: 'השכר לאחר ניכוי מסים וקופות גמל בהסכם, אך לפני ניכויים אישיים/התחייבויות (ארוחות, ביטוחים משלימים, ועד).', formula: 'סך-כל התשלומים − מסים − ניכויי חובה נוספים − קופות גמל עובד.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${f(c.totalPayments)} − ${f(c.totalMandatoryTax)} − ${f(c.totalAdditionalMandatory)} − ${f(c.totalEmployeeProvident)} = ${f(c.netSalary)}` },
+      sum_commit: { page: 1, cat: 'ריכוז נתונים', code: 'התחייבות', title: 'ניכויי התחייבות', desc: 'חיובים אישיים שבחרת או שהוסכמו דרך התלוש: מס ועד, ביטוח משלים ושיניים, ארוחות ותרומות.', formula: 'סכום כל שורות טבלת ניכויי התחייבות בעמוד 2.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'], live: c => `סה״כ ניכויי התחייבות בעמוד 2: ${f(c.totalCommitments)}` },
+      sum_net_pay: { page: 1, cat: 'ריכוז נתונים', code: 'לבנק', title: 'נטו לתשלום', desc: 'הסכום הסופי שמועבר בפועל לחשבון הבנק שלך.', formula: 'שכר נטו − ניכויי התחייבות.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${f(c.netSalary)} − ${f(c.totalCommitments)} = ${f(c.netToPay)}` },
+
+      // Regular salary breakdown
+      reg_scale: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'סולם', title: 'סולם שכר', desc: 'בסיס השכר הטבלאי הקבוע הנקבע לפי הדירוג המקצועי והדרגה שלך.', formula: 'ערך טבלאי לפי דרגה × אחוז משרה.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `סולם שכר: ${f(c.scale)}` },
+      reg_mgr: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'פיקודי', title: 'תוספת תפקיד פיקודי', desc: 'תוספת אחוזית המשולמת בגין אחריות ניהולית או תפקיד פיקודי במשמרת.', formula: 'אחוז פיקודי × סולם שכר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `${c.inp.managerialPct}% × ${f(c.scale)} = ${f(c.mgrAmt)}` },
+      reg_sen: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'ותק', title: 'תוספת ותק', desc: 'תוספת שכר בגין שנות הוותק המוכרות בעבודה.', formula: 'סכום שהוזן (או אחוז ותק × סולם שכר).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `תוספת ותק: ${f(c.senAmt)}` },
+      reg_2016: { page: 1, cat: 'מרכיבי שכר רגיל', code: '2016', title: 'תוספת שקלית 2016', desc: 'תוספת שקלית קבועה שנקבעה בהסכם השכר של שנת 2016.', formula: 'סכום שקלי קבוע × אחוז משרה.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `ת. שקלית 2016: ${f(c.supp2016)}` },
+      reg_2023: { page: 1, cat: 'מרכיבי שכר רגיל', code: '2023', title: 'תוספת שקלית 2023', desc: 'תוספת שקלית קבועה שנקבעה בהסכם השכר של שנת 2023.', formula: 'סכום שקלי קבוע × אחוז משרה.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `ת. שקלית 2023: ${f(c.supp2023)}` },
+      reg_eff: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'מאמץ', title: 'תוספת מאמץ', desc: 'תוספת קבועה המהווה חלק מהשכר הרגיל במשרות תפעוליות.', formula: 'סכום קבוע לפי הסכם המשרה.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `תוספת מאמץ: ${f(c.effort)}` },
+      reg_degA: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'גמול א׳', title: 'גמול השתלמות (א׳)', desc: 'תוספת שכר בגין השתלמויות מקצועיות מוכרות (רמה א׳).', formula: 'סכום קבוע לפי זכאות.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `גמול השתלמות א׳: ${f(c.degreeA)}` },
+      reg_degB: { page: 1, cat: 'מרכיבי שכר רגיל', code: 'גמול ב׳', title: 'גמול השתלמות ב׳', desc: 'תוספת שכר בגין השתלמויות מקצועיות נוספות (רמה ב׳).', formula: 'סכום קבוע לפי זכאות.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `גמול השתלמות ב׳: ${f(c.degreeB)}` },
+      reg_tot: { page: 1, cat: 'מרכיבי שכר רגיל', code: '010', title: 'סה״כ מרכיבי שכר רגיל', desc: 'סכום כל 8 מרכיבי השכר הקבוע. חייב להיות זהה בדיוק לשורה "010 שכר רגיל" בטבלת התשלומים.', formula: 'סולם + פיקודי + ותק + שקלית 2016 + שקלית 2023 + מאמץ + גמול א׳ + גמול ב׳.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `סך 8 המרכיבים = ${f(c.reg010)}` },
+
+      // Attendance, rates, personal, employment
+      att_block: { page: 1, cat: 'נוכחות', code: 'נוכחות', title: 'מרכיבי נוכחות (ימים ושעות)', desc: 'סיכום דוח הנוכחות החודשי: ימי עבודה, חופשה, מחלה, הדרכה, שעות רגילות, ש״נ וש״מ 100%. משמש בסיס לתשלומים המשתנים.', formula: 'מופק משעון הנוכחות של חודש העבודה הקודם.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      rate_curr: { page: 1, cat: 'תעריפים', code: 'ש. שוטף', title: 'תעריף שעה שוטף / קודם', desc: 'ערך שעת עבודה רגילה, ממנו מחושבים שעות נוספות, משמרות ותמריצים.', formula: '010 שכר רגיל ÷ שעות תקן חודשיות (ברירת מחדל 173.33).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [], live: c => `${f(c.reg010)} ÷ ${c.inp.standardHours} = ${f(c.hourlyRate)} לשעה` },
+      pers_info: { page: 1, cat: 'נתונים אישיים', code: 'אישי', title: 'נתונים אישיים ושיטת מס', desc: 'סטטוס משפחתי, קופת חולים, ארגון עובדים ושיטת חישוב המס (מס חודשי מצטבר מתחילת השנה).', formula: 'נתוני כוח אדם.', tags: { t:'משפיע', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      emp_info: { page: 1, cat: 'נתוני העסקה', code: 'העסקה', title: 'נתוני העסקה וותק', desc: 'ותק בעבודה, הסכם קיבוצי, תפקיד, מעמד (קבוע/זמני), דירוג, דרגה, דרגה נוספת, אחוז משרה, תאריך התחלה ותאריך פרישה מתוכנן.', formula: 'נתוני חוזה העסקה.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+
+      // Payments table
+      p010: { page: 1, cat: 'תשלומים בגין משרה', code: '010', title: 'שכר רגיל', desc: 'סיכום כל 8 מרכיבי השכר הקבוע. נכנס לבסיס הפנסיה התקציבית, לבסיס קרן ההשתלמות ולחישוב י״ג/י״ד.', formula: 'זהה לסה״כ מרכיבי שכר רגיל.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'כן' }, groups: ['regular','kh'], live: c => `010 שכר רגיל = ${f(c.reg010)}` },
+      p3301: { page: 1, cat: 'תשלומים בגין משרה', code: '3301', title: 'שכר י״ג חודשי', desc: 'תשלום חודשי שוטף של החלק היחסי (1/12) ממשכורת 13 ההסכמית.', formula: '010 שכר רגיל ÷ 12.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'לא' }, groups: ['kh'], live: c => `${f(c.reg010)} ÷ 12 = ${f(c.p3301)}` },
+      p3302: { page: 1, cat: 'תשלומים בגין משרה', code: '3302', title: 'שכר י״ד חודשי', desc: 'תשלום חודשי שוטף של החלק היחסי (1/12) ממשכורת 14 ההסכמית.', formula: '010 שכר רגיל ÷ 12.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'לא' }, groups: ['kh'], live: c => `${f(c.reg010)} ÷ 12 = ${f(c.p3302)}` },
+      p3303: { page: 1, cat: 'תשלומים בגין משרה', code: '3303', title: 'דמי הבראה חודשי', desc: 'דמי הבראה שנתיים מחולקים ל-12 תשלומים חודשיים שווים. חייב במס וביטוח לאומי אך אינו פנסיוני.', formula: 'קלט חודשי ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `דמי הבראה חודשי: ${f(c.p3303)}` },
+      p_tot_job: { page: 1, cat: 'תשלומים בגין משרה', code: 'סה״כ', title: 'סה״כ תשלומים בגין משרה', desc: 'סיכום השכר הרגיל, י״ג, י״ד ודמי ההבראה החודשיים.', formula: '010 + 3301 + 3302 + 3303.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'חלקי', r010:'—' }, groups: [], live: c => `${f(c.reg010)} + ${f(c.p3301)} + ${f(c.p3302)} + ${f(c.p3303)} = ${f(c.totJob)}` },
+
+      p110: { page: 1, cat: 'שעות נוספות ומאמץ', code: '110', title: 'שכר שעות נוספות', desc: 'תשלום על שעות עבודה מעבר לתקן היומי/שבועי. אינו נכלל בפנסיה התקציבית אך נכנס ב-100% לבסיס קופ״ג 216 (שכר למחוג).', formula: 'כמות שעות × תעריף שעה × 1.35 (לסימולציה).', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${c.inp.h110} × ${f(c.hourlyRate)} × 1.35 = ${f(c.p110)}` },
+      p112: { page: 1, cat: 'שעות נוספות ומאמץ', code: '112', title: 'עבודות מיוחדות / פחם', desc: 'גמול עבור עבודות תחזוקה/תפעול מיוחדות. נכנס ב-100% לבסיס קופ״ג 216.', formula: 'כמות שעות × תעריף שעה × 1.0.', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${c.inp.h112} × ${f(c.hourlyRate)} = ${f(c.p112)}` },
+      p120: { page: 1, cat: 'שעות נוספות ומאמץ', code: '120', title: 'פיצוי עבודה בחול המועד', desc: 'תוספת בגין עבודה בימי חול המועד. נכנס ב-100% לבסיס קופ״ג 216.', formula: 'כמות שעות × תעריף שעה × 0.78.', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${c.inp.h120} × ${f(c.hourlyRate)} × 0.78 = ${f(c.p120)}` },
+      p129: { page: 1, cat: 'שעות נוספות ומאמץ', code: '129', title: 'תמריץ קסם', desc: 'תמריץ תפעולי מיוחד. נכנס ב-100% לבסיס קופ״ג 216 (שכר למחוג).', formula: 'כמות שעות × תעריף שעה × 1.0.', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${c.inp.h129} × ${f(c.hourlyRate)} = ${f(c.p129)}` },
+      p_tot_ot: { page: 1, cat: 'שעות נוספות ומאמץ', code: 'סה״כ', title: 'סה״כ שעות נוספות ומאמץ מיוחד', desc: 'כל הסכום הזה (100%) מצטרף ישירות לחישוב "שכר למחוג" — בסיס קופת הגמל 216.', formula: '110 + 112 + 120 + 129.', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${f(c.p110)} + ${f(c.p112)} + ${f(c.p120)} + ${f(c.p129)} = ${f(c.totOT)}` },
+
+      p031: { page: 1, cat: 'תשלומים בגין הוצאות', code: '031', title: 'אחזקת טלפון', desc: 'החזר הוצאות טלפון לפי מכסת יחידות ותעריף ליחידה.', formula: 'יחידות × 0.24 ₪.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${c.inp.phoneUnits} × 0.24 = ${f(c.p031)}` },
+      p034: { page: 1, cat: 'תשלומים בגין הוצאות', code: '034', title: 'אחזקת רכב', desc: 'השתתפות בהוצאות אחזקת רכב פרטי. חייב במס אך אינו פנסיוני.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `אחזקת רכב: ${f(c.p034)}` },
+      p070: { page: 1, cat: 'תשלומים בגין הוצאות', code: '070', title: 'דמי כלכלה ש״נ', desc: 'החזר הוצאות כלכלה בגין ביצוע שעות נוספות.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `כלכלה ש״נ: ${f(c.p070)}` },
+      p073: { page: 1, cat: 'תשלומים בגין הוצאות', code: '073', title: 'כלכלה ערב / לילה', desc: 'דמי כלכלה עבור משמרות ערב ולילה.', formula: 'כמות משמרות × 64.02 ₪.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${c.inp.mealNightUnits} × 64.02 = ${f(c.p073)}` },
+      p078: { page: 1, cat: 'תשלומים בגין הוצאות', code: '078', title: 'תוספת חלב', desc: 'תוספת כלכלה יומית הסכמית לימי עבודה בפועל.', formula: 'ימים × 10.71 ₪.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${c.inp.milkUnits} × 10.71 = ${f(c.p078)}` },
+      p230: { page: 1, cat: 'תשלומים בגין הוצאות', code: '230', title: 'רישיון רכב', desc: 'החזר אגרת רישוי (טסט) לרכב פרטי, לרוב משולם פעם בשנה.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `רישיון רכב: ${f(c.p230)}` },
+      p_tot_exp: { page: 1, cat: 'תשלומים בגין הוצאות', code: 'סה״כ', title: 'סה״כ תשלומים בגין הוצאות', desc: 'סיכום כל החזרי ההוצאות בתלוש.', formula: '031 + 034 + 070 + 073 + 078 + 230.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `סה״כ הוצאות = ${f(c.totExp)}` },
+
+      p221: { page: 1, cat: 'תשלומים תקופתיים', code: '221', title: 'פדיון ח. שבועי', desc: 'פדיון יום חופשה שבועי שלא נוצל בפועל עקב עבודה במשמרת.', formula: 'כמות ימים × תעריף יום (שעה × 8.4).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${c.inp.d221} × ${f(c.hourlyRate * 8.4)} = ${f(c.p221)}` },
+      p496: { page: 1, cat: 'תשלומים תקופתיים', code: '496', title: 'ברוטו לגילום', desc: 'שווי הטבה שניתנה נטו והמעסיק מגלם את המס עליה. מצטרף ל-497.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `ברוטו לגילום: ${f(c.p496)}` },
+      p497: { page: 1, cat: 'תשלומים תקופתיים', code: '497', title: 'גילום ברוטו', desc: 'התוספת הכספית המכסה את המס, ב״ל ומס בריאות על כל ההטבות המגולמות (496+1242+3159+3242). שווה בדיוק ל-581+582+584.', formula: 'חישוב גילום אלגברי = 581 + 582 + 584.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `סל לגילום (${f(c.grossUpPool)}) → גילום מחושב: ${f(c.p497)} (= 581+582+584)` },
+      p_tot_per: { page: 1, cat: 'תשלומים תקופתיים', code: 'סה״כ', title: 'סה״כ תשלומים תקופתיים', desc: 'סיכום פדיון חופש שבועי וסעיפי הגילום.', formula: '221 + 496 + 497.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${f(c.p221)} + ${f(c.p496)} + ${f(c.p497)} = ${f(c.totPer)}` },
+
+      p019: { page: 1, cat: 'תשלומים אחרים', code: '019', title: 'זיכוי אי היעדרות', desc: 'תמריץ חודשי בגין נוכחות סדירה ואי היעדרות ממחלה.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `זיכוי אי היעדרות: ${f(c.p019)}` },
+      p028: { page: 1, cat: 'תשלומים אחרים', code: '028', title: 'תוספת כוננות', desc: 'תשלום בגין זמינות לקריאה מחוץ לשעות המשמרת. נכנס ב-100% לבסיס קופ״ג 216 ("שכר למחוג").', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'כן (100%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `כוננות: ${f(c.p028)} (נכנס 100% לשכר למחוג)` },
+      p140: { page: 1, cat: 'תשלומים אחרים', code: '140', title: 'תוספת משמרת', desc: 'תגמול בגין עבודה במשמרות ערב/לילה/שבת. נכנס לבסיס קרן ההשתלמות (323).', formula: 'כמות שעות משמרת × תעריף שעה × 1.0.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'לא' }, groups: ['kh'], live: c => `${c.inp.h140} × ${f(c.hourlyRate)} = ${f(c.p140)}` },
+      p150: { page: 1, cat: 'תשלומים אחרים', code: '150', title: 'שכר עידוד', desc: 'תמריץ תפוקה חודשי. כ-50% ממנו נכללים בחישוב "שכר למחוג" (קופ״ג 216).', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'חלקי (50%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${f(c.p150)} (50% = ${f(c.p150 * 0.5)} למחוג)` },
+      p152: { page: 1, cat: 'תשלומים אחרים', code: '152', title: 'שכר עידוד - הדרכה', desc: 'השלמת שכר עידוד בימי הדרכה. 50% ממנו נכללים בבסיס קופ״ג 216.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'חלקי (50%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${f(c.p152)} (50% = ${f(c.p152 * 0.5)} למחוג)` },
+      p155: { page: 1, cat: 'תשלומים אחרים', code: '155', title: 'שכר עידוד בחופש', desc: 'השלמת שכר עידוד בימי חופשה שנתית. 50% ממנו נכללים בבסיס קופ״ג 216.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'חלקי (50%)', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => `${f(c.p155)} (50% = ${f(c.p155 * 0.5)} למחוג)` },
+      p164: { page: 1, cat: 'תשלומים אחרים', code: '164', title: 'שכר משמרת במחלה', desc: 'השלמת תוספת משמרת בימי מחלה. נכנס לבסיס קרן ההשתלמות (323).', formula: 'ימים × (תעריף שעה × 7.0).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'לא' }, groups: ['kh'], live: c => `${c.inp.d164} × ${f(c.hourlyRate * 7.0)} = ${f(c.p164)}` },
+      p165: { page: 1, cat: 'תשלומים אחרים', code: '165', title: 'שכר משמרת בחופש', desc: 'השלמת תוספת משמרת בימי חופשה שנתית. נכנס לבסיס קרן ההשתלמות (323).', formula: 'ימים × (תעריף שעה × 8.4).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'כן', r010:'לא' }, groups: ['kh'], live: c => `${c.inp.d165} × ${f(c.hourlyRate * 8.4)} = ${f(c.p165)}` },
+      p2236: { page: 1, cat: 'תשלומים אחרים', code: '2236', title: 'תיקון פנסיוני', desc: 'התאמה חשבונאית שלילית בברוטו המאזנת את בסיס הפנסיה והפרמיות.', formula: 'קלט ישיר (לרוב שלילי).', tags: { t:'מקטין מס', bl:'מקטין ב״ל', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `תיקון פנסיוני: ${f(c.p2236)}` },
+      p253: { page: 1, cat: 'תשלומים אחרים', code: '253', title: 'הפחתת גמל', desc: 'קיזוז שכר הסכמי המופחת מהברוטו ביחס ישיר ל"שכר למחוג" (בסיס קופ״ג 216), כחלק ממנגנון מימון ההפרשות.', formula: '− (1% × בסיס קופ״ג 216 + 18.41 ₪). מופעל רק כאשר הבסיס > 0.', tags: { t:'מקטין מס', bl:'מקטין ב״ל', g216:'נגזר מ-216', kh:'לא', r010:'לא' }, groups: ['gemel'], live: c => c.gemelBase > 0 ? `−(1% × ${f(c.gemelBase)} + ${c.inp.fixed253}) = ${f(c.p253)}` : 'אין הפחתה (בסיס קופ״ג 216 = 0)' },
+      p_tot_oth: { page: 1, cat: 'תשלומים אחרים', code: 'סה״כ', title: 'סה״כ תשלומים אחרים', desc: 'סיכום כל התשלומים האחרים (כולל ההפחתות השליליות 2236 ו-253).', formula: '019+028+140+150+152+155+164+165+2236+253.', tags: { t:'כן', bl:'כן', g216:'חלקי', kh:'חלקי', r010:'לא' }, groups: [], live: c => `סה״כ תשלומים אחרים = ${f(c.totOth)}` },
+
+      // Extra Info
+      info_439: { page: 1, cat: 'מידע נוסף', code: '439', title: 'ש״נ בפועל', desc: 'מספר שעות נוספות שבוצעו בפועל בתקופת הדיווח (לצרכי בקרת חוק שעות עבודה ומנוחה).', formula: 'סיכום שעות 110+112+120+129.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [], live: c => `${c.inp.h110 + c.inp.h112 + c.inp.h120 + c.inp.h129} שעות` },
+      info_1456: { page: 1, cat: 'מידע נוסף', code: '1456', title: 'שעות מרביים', desc: 'מכסת השעות החודשית המרבית לפי לוח העבודה (לדוגמה 176 שעות).', formula: 'ימי עבודה מרביים × 8 שעות.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      info_1464: { page: 1, cat: 'מידע נוסף', code: '1464', title: 'ימי עבודה מרביים', desc: 'מספר ימי העבודה האפשריים בחודש הקלנדרי.', formula: 'לפי לוח השנה (20–23 ימים).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+
+      // Imputed income (זקיפות שכר)
+      z244: { page: 1, cat: 'זקיפות שכר', code: '244', title: 'ז. בגין ט. סלולרי', desc: 'שווי שימוש פרטי בטלפון נייד של המעסיק. לא נכנס לבנק — רק מגדיל ברוטו למס.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z244)}` },
+      z331: { page: 1, cat: 'זקיפות שכר', code: '331', title: 'זק. בגין שי', desc: 'שווי מס בגין מתנות ושי לחג שניתנו לעובד.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z331)}` },
+      z377: { page: 1, cat: 'זקיפות שכר', code: '377', title: 'ז. בגין טובין', desc: 'שווי הטבות טובין (מוצרים/שירותים) בשווה כסף.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z377)}` },
+      z379: { page: 1, cat: 'זקיפות שכר', code: '379', title: 'ז. ריזיקו כלל', desc: 'שווי המס על הפרשת המעסיק לביטוח חיים קבוצתי (ריזיקו 153).', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z379)}` },
+      z395: { page: 1, cat: 'זקיפות שכר', code: '395', title: 'ז. ארוחות', desc: 'שווי ההטבה בגין סבסוד ארוחות בחדר האוכל.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z395)}` },
+      z499: { page: 1, cat: 'זקיפות שכר', code: '499', title: 'קה״ש מעל תקרה', desc: 'הפרשת המעסיק לקרן השתלמות (7.5%) על החלק שבסיס הקרן עובר את התקרה הפטורה ממס (15,712 ₪). נזקפת למס בלבד.', formula: 'max(0, (בסיס קה״ש − 15,712) × 7.5%).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute','kh'], live: c => c.khBase > STATUTORY.khCeiling ? `(${f(c.khBase)} − ${f(STATUTORY.khCeiling)}) × 7.5% = ${f(c.z499)}` : `בסיס קה״ש (${f(c.khBase)}) מתחת לתקרה → 0.00 ₪` },
+      z1242: { page: 1, cat: 'זקיפות שכר', code: '1242', title: 'שווה כסף לגילום (תקופתי)', desc: 'שווי הטבה תקופתית שהמעסיק מגלם את המס עליה.', formula: 'קלט ישיר (נכנס לסל הגילום).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה לגילום: ${f(c.inp.z1242)}` },
+      z2287: { page: 1, cat: 'זקיפות שכר', code: '2287', title: 'ז. ביטוח מחל/תאו', desc: 'שווי חלק המעסיק בביטוח מחלה ותאונות אישיות.', formula: 'קלט ישיר.', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זקיפה: ${f(c.inp.z2287)}` },
+      z2396: { page: 1, cat: 'זקיפות שכר', code: '2396', title: 'ז. דמי חבר ומ״א', desc: 'זקיפה שלילית (הטבת מס) המפחיתה את ברוטו למס בגין החלק המוכר של דמי החבר לארגון עובדים.', formula: 'קלט ישיר (לרוב שלילי).', tags: { t:'מקטין מס', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `זיכוי זקיפה: ${f(c.inp.z2396)}` },
+      z3159: { page: 1, cat: 'זקיפות שכר', code: '3159', title: 'תקצ. נופש לגילום', desc: 'שווי נופש שנתי/תקופתי שהמעסיק משלם עבורו את המס (גילום).', formula: 'קלט ישיר (נכנס לסל הגילום).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `נופש לגילום: ${f(c.inp.z3159)}` },
+      z3242: { page: 1, cat: 'זקיפות שכר', code: '3242', title: 'שווה כסף לגילום (כללי)', desc: 'הטבות כלליות בשווה כסף שהמעסיק מגלם את המס עליהן.', formula: 'קלט ישיר (נכנס לסל הגילום).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `שווה כסף לגילום: ${f(c.inp.z3242)}` },
+      z_tot: { page: 1, cat: 'זקיפות שכר', code: 'סה״כ', title: 'סה״כ זקיפות שכר', desc: 'סכום כל זקיפות השכר. מתווסף ל"סך כל התשלומים" ליצירת "ברוטו למס הכנסה" — ואינו מופקד לחשבון הבנק.', formula: 'חיבור כל סעיפי הזקיפות (כולל 2396 השלילי).', tags: { t:'כן', bl:'כן', g216:'לא', kh:'לא', r010:'לא' }, groups: ['impute'], live: c => `סה״כ זקיפות שכר = ${f(c.totalImputed)}` },
+
+      // Footer strip page 1
+      m_taxgross: { page: 1, cat: 'נתונים חודשיים', code: 'מס', title: 'ברוטו למס הכנסה', desc: 'סך ההכנסה החייבת במס הכנסה החודש (כולל זקיפות שכר).', formula: 'סך-כל התשלומים + סה״כ זקיפות שכר.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [], live: c => `${f(c.totalPayments)} + ${f(c.totalImputed)} = ${f(c.taxableGross)}` },
+      m_marginal: { page: 1, cat: 'נתונים חודשיים', code: 'מדרגה', title: 'אחוז מס שולי', desc: 'אחוז מס ההכנסה על השקל האחרון שהרווחת החודש (ולא על כל השכר).', formula: 'נקבע לפי מדרגת המס של "ברוטו למס הכנסה".', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [], live: c => `מדרגה שולית משוערת: ${c.marginalRate}%` },
+      m_credits: { page: 1, cat: 'נתונים חודשיים', code: 'זיכוי', title: 'נקודות זיכוי', desc: 'הנחה ישירה ממס ההכנסה לתשלום. כל נקודה חוסכת כ-242 ₪ בחודש.', formula: 'נקודות תושב (2.25) + נקודות נוספות.', tags: { t:'מקטין מס', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: [], live: c => `${c.creditsTotal} נקודות × 242 ₪ = ${f(c.creditsVal)}` },
+      m_blgross: { page: 1, cat: 'נתונים חודשיים', code: 'ב״ל', title: 'ברוטו לביטוח לאומי (עד תקרה)', desc: 'ההכנסה החייבת בדמי ביטוח לאומי ובריאות, עד לתקרה החודשית (~51,910 ₪).', formula: 'min(ברוטו למס, 51,910 ₪).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [], live: c => `בסיס חייב ב״ל: ${f(c.blBase)}` },
+
+      // PAGE 2: Mandatory Taxes
+      t_income: { page: 2, cat: 'ניכויי חובה - מסים', code: 'מ״ה', title: 'מס הכנסה', desc: 'מס פרוגרסיבי במדרגות (10%–50%) על ברוטו למס הכנסה, בניכוי נקודות זיכוי וזיכוי 35% (סעיף 45א).', formula: 'מס לפי מדרגות − נקודות זיכוי − זיכוי 45א.', tags: { t:'מס', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `מס גולמי (${f(c.rawIncomeTax)}) − זיכוי נק׳ (${f(c.creditsVal)}) − סעיף 45א (${f(c.sec45a)}) = ${f(c.incomeTax)}` },
+      t_bl: { page: 2, cat: 'ניכויי חובה - מסים', code: 'ב״ל', title: 'ביטוח לאומי', desc: 'תשלום חובה לביטוח לאומי: שיעור מופחת (3.5%) עד 7,522 ₪, ומלא (7%) מעל 7,522 ₪ עד תקרת 51,910 ₪.', formula: 'מדרגה מופחתת + מדרגה מלאה (אומדן).', tags: { t:'—', bl:'מס', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `על בסיס ${f(c.blBase)} → ${f(c.blTax)}` },
+      t_bldiff: { page: 2, cat: 'ניכויי חובה - מסים', code: 'הפרש', title: 'הפרשי ביטוח לאומי', desc: 'התאמות רטרואקטיביות לדמי ביטוח לאומי בגין חודשים קודמים.', formula: '0 בחישוב שוטף.', tags: { t:'—', bl:'כן', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'] },
+      t_health: { page: 2, cat: 'ניכויי חובה - מסים', code: 'ב.ב.', title: 'ביטוח בריאות', desc: 'מס בריאות ממלכתי: 3.1% עד 7,522 ₪, ו-5.16% מהיתרה עד תקרת 51,910 ₪.', formula: 'מדרגה מופחתת + מדרגה מלאה (אומדן).', tags: { t:'—', bl:'מס', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `על בסיס ${f(c.blBase)} → ${f(c.healthTax)}` },
+      t_union: { page: 2, cat: 'ניכויי חובה - מסים', code: 'דמי חבר', title: 'הפרשי ב. בריאות / דמי חבר', desc: 'דמי חבר לארגון העובדים היציג (הסתדרות), בנפרד ממס ועד עובדים (565).', formula: 'קלט ישיר.', tags: { t:'זיכוי חלקי', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `דמי חבר: ${f(c.unionDues)}` },
+      t_581: { page: 2, cat: 'ניכויי חובה נוספים', code: '581', title: 'מס הכנסה מגולם', desc: 'מס הכנסה ששולם בגין ההטבות המגולמות (סל 496+1242+3159+3242).', formula: 'חלק יחסי מתוך סעיף 497 גילום ברוטו.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['impute','deduct'], live: c => `581 = ${f(c.n581)}` },
+      t_582: { page: 2, cat: 'ניכויי חובה נוספים', code: '582', title: 'ב. לאומי מגולם', desc: 'דמי ביטוח לאומי ששולמו בגין הטבות מגולמות.', formula: 'חלק יחסי מתוך 497 (7% אם מתחת לתקרה).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['impute','deduct'], live: c => `582 = ${f(c.n582)}` },
+      t_584: { page: 2, cat: 'ניכויי חובה נוספים', code: '584', title: 'ב. בריאות מגולם', desc: 'דמי ביטוח בריאות ששולמו בגין הטבות מגולמות.', formula: 'חלק יחסי מתוך 497 (5.16% אם מתחת לתקרה).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['impute','deduct'], live: c => `584 = ${f(c.n584)}` },
+
+      // Funds
+      f010: { page: 2, cat: 'קופות גמל בהסכם', code: '010', title: 'ניכוי תקציבית (2% עובד)', desc: 'השתתפות העובד (2%) בפנסיה התקציבית. הקצבה בפרישה משולמת מתקציב המעסיק, לכן אין הפרשת מעסיק חודשית לקופה חיצונית.', formula: '2% × בסיס פנסיה תקציבית (ברירת מחדל: 010 + 140).', tags: { t:'זיכוי 35%', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `2% × ${f(c.budBase)} = ${f(c.f010Emp)}` },
+      f559: { page: 2, cat: 'קופות גמל בהסכם', code: '559', title: 'קצבה עצמאי מחוג (2% עובד)', desc: 'הפקדת עובד של 2% מהשכר הרגיל (010) לקופת גמל לקצבה כעמית עצמאי.', formula: '2% × 010 שכר רגיל.', tags: { t:'זיכוי/ניכוי', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `2% × ${f(c.reg010)} = ${f(c.f559Emp)}` },
+      f153: { page: 2, cat: 'קופות גמל בהסכם', code: '153', title: 'ריזיקו כלל (ביטוח חיים)', desc: 'ביטוח חיים קבוצתי הממומן ע״י העובד (כ-1/3) והמעסיק (כ-2/3). חלק המעסיק נזקף למס בסמל 379.', formula: 'סכום סימולטיבי קבוע כאשר יש הכנסה.', tags: { t:'זיכוי 25%', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `עובד: ${f(c.f153Emp)} | מעסיק: ${f(c.f153Er)}` },
+      f216: { page: 2, cat: 'קופות גמל בהסכם', code: '216', title: 'קופת גמל (7.5% מעסיק / 7% עובד) — שכר למחוג', desc: 'חיסכון פנסיוני על הרכיבים המשתנים הלא-פנסיוניים: שעות נוספות ומאמץ מיוחד (100%) + כוננות (100%) + 50% משכר העידוד.', formula: 'בסיס = (110+112+120+129) + 028 + 0.5×(150+152+155).', tags: { t:'זיכוי 35%', bl:'—', g216:'כן', kh:'—', r010:'—' }, groups: ['gemel','deduct'], live: c => `בסיס ${f(c.gemelBase)} → מעסיק (${c.inp.gemelErPct}%): ${f(c.f216Er)} | עובד (${c.inp.gemelEmpPct}%): ${f(c.f216Emp)}` },
+      f323: { page: 2, cat: 'קופות גמל בהסכם', code: '323', title: 'קרן השתלמות (7.5% מעסיק / 2.5% עובד)', desc: 'אפיק חיסכון נזיל לאחר 6 שנים. הבסיס כולל שכר רגיל + י״ג/י״ד + משמרות (140+164+165) + תוספת משלימה.', formula: 'בסיס = 010 + 3301 + 3302 + 140 + 164 + 165 + תוספת משלימה.', tags: { t:'פטור עד 15,712', bl:'—', g216:'—', kh:'כן', r010:'—' }, groups: ['kh','deduct'], live: c => `בסיס ${f(c.khBase)} → מעסיק 7.5%: ${f(c.f323Er)} | עובד 2.5%: ${f(c.f323Emp)}` },
+
+      // Commitments
+      c565: { page: 2, cat: 'ניכויי התחייבות', code: '565', title: 'מס ועד עובדים', desc: 'תשלום לוועד העובדים למימון רווחה, מתנות ואירועים.', formula: 'כ-0.4% מסך התשלומים.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c639: { page: 2, cat: 'ניכויי התחייבות', code: '639/691', title: 'ביטוח בריאות משלים (עובד ומשפחה)', desc: 'פוליסת ביטוח בריאות קבוצתית לעובד ולמשפחתו.', formula: 'חבילה חודשית לפי בחירה במחשבון.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c641: { page: 2, cat: 'ניכויי התחייבות', code: '641–645', title: 'ארוחות (בוקר / צהריים / ארוזה)', desc: 'השתתפות העובד בעלות ארוחות שאכל בפועל בחדר האוכל.', formula: 'כמות × תעריף מסובסד (בוקר 3.54, צהריים 4.57, ארוזה 4.57).', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c693: { page: 2, cat: 'ניכויי התחייבות', code: '693/695', title: 'ביטוח שיניים (עובד ומשפחה)', desc: 'פוליסת ביטוח שיניים קבוצתית.', formula: 'חבילה חודשית לפי בחירה במחשבון.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c790: { page: 2, cat: 'ניכויי התחייבות', code: '790', title: 'תרומה ועד', desc: 'תרומה קבועה לקרן עזרה הדדית של העובדים.', formula: 'סכום קבוע (20 ₪ לדוגמה).', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c827: { page: 2, cat: 'ניכויי התחייבות', code: '827/829', title: 'יום גיבוש / יום העובד', desc: 'השתתפות חד-פעמית באירועי עובדים/גיבוש.', formula: 'סכום תקופתי.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+      c866: { page: 2, cat: 'ניכויי התחייבות', code: '866/867', title: 'ביטוח מחלה / תאונות וזוג', desc: 'חלק העובד בביטוח מחלה/תאונות אישיות וביטוח בן/בת זוג.', formula: 'חבילה חודשית.', tags: { t:'לא', bl:'לא', g216:'לא', kh:'לא', r010:'לא' }, groups: ['deduct'] },
+
+      // Cumulative, Tax units, Credits, Absences
+      ytd_grid: { page: 2, cat: 'נתונים מצטברים', code: 'מצטבר', title: 'סכומים מצטברים לשנת המס', desc: 'ריכוז כל הנתונים מינואר ועד החודש הנוכחי (21 שדות). משמש בסיס לחישוב המס השנתי ולהשוואה לטופס 106 בסוף השנה.', formula: 'סכום חודשי × מספר החודש הנבחר (במצב סימולציה).', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      tax_units: { page: 2, cat: 'יחידות מס', code: '01–12', title: 'יחידות מס חודשיות', desc: 'מציג 25 יחידות מס לכל חודש עבודה מלא מתחילת השנה (12 × 25 = 300 בשנה מלאה).', formula: '25 יחידות לכל חודש פעיל עד חודש השכר הנבחר.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      cred_detail: { page: 2, cat: 'נקודות זיכוי', code: 'זיכוי', title: 'פירוט נקודות זיכוי', desc: 'תושב ישראל זכאי ל-2.25 נקודות בסיס. ניתן להוסיף נקודות בגין ילדים, לימודים או נטול יכולת.', formula: 'סה״כ נקודות × 242 ₪.', tags: { t:'מקטין מס', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      ytd_funds: { page: 2, cat: 'מצטבר קופות', code: 'קו״ג/קה״ש', title: 'נתונים מצטברים של קופות גמל וקרן השתלמות', desc: 'סיכום שנתי של שכר הבסיס, ההפרשה והשווי החייב במס עבור קרן ההשתלמות וקופת הגמל לחיסכון (216).', formula: 'ערך חודשי × מספר חודשים.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      abs_table: { page: 2, cat: 'היעדרויות', code: 'יתרות', title: 'טבלת יתרות היעדרויות', desc: 'מעקב אחר ימי חופש, ימי מחלה, ח.י במשמרת וימי חל״ש. מחשב יתרה חדשה בכל חודש.', formula: 'יתרה קודמת + זיכוי החודש − ניצול החודש.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+
+      // PAGE 3
+      p3_approvals: { page: 3, cat: 'אישורי פקיד שומה', code: 'אישור', title: 'אישורי פקיד שומה ואחרים', desc: 'מציג תיאומי מס ואישורים תקפים לשנת המס (כגון חישוב מס כהכנסה יחידה או אישור נקודות זיכוי נוספות).', formula: 'לפי אישור רשות המסים.', tags: { t:'משפיע', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      p3_period: { page: 3, cat: 'חוק הגנת השכר', code: 'תקופה', title: 'התקופה בעדה בוצע ניתוח נוכחות', desc: 'טווח התאריכים של דוח הנוכחות שעליו מבוססים התשלומים המשתנים בתלוש זה (בדרך כלל החודש הקלנדרי הקודם).', formula: 'לפי הגדרות מחלקת השכר.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      p3_mahog: { page: 3, cat: 'חוק הגנת השכר', code: 'מחוג', title: 'שכר למחוג (בסיס קופ״ג 216)', desc: 'זהו המספר הקריטי שמסביר מהיכן מגיעים 7.5% מעסיק לקופת הגמל (216). מורכב מ-100% שעות נוספות ומאמץ + 100% כוננות + 50% משכר העידוד.', formula: '(110 + 112 + 120 + 129) + 028 + 0.5 × (150 + 152 + 155).', tags: { t:'—', bl:'—', g216:'כן (100%)', kh:'—', r010:'—' }, groups: ['gemel'], live: c => `${f(c.totOT)} + ${f(c.p028)} + 50%×(${f(c.p150 + c.p152 + c.p155)}) = ${f(c.gemelBase)}` },
+      p3_all_ded: { page: 3, cat: 'חוק הגנת השכר', code: 'ניכויים', title: 'סך כל הניכויים בתלוש', desc: 'סכום כל הניכויים יחד: מסים חובה + מסים מגולמים + קופות גמל עובד + ניכויי התחייבות.', formula: 'חובה + נוספים + גמל עובד + התחייבות.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: ['deduct'], live: c => `${f(c.totalMandatoryTax)} + ${f(c.totalAdditionalMandatory)} + ${f(c.totalEmployeeProvident)} + ${f(c.totalCommitments)} = ${f(c.totalAllDeductions)}` },
+      p3_minwage: { page: 3, cat: 'חוק הגנת השכר', code: 'מינימום', title: 'שכר מינימום חוקי (2026)', desc: 'על פי חוק הגנת השכר חובה להציג בתלוש את שכר המינימום החודשי והשעתי התקפים במשק.', formula: 'קבוע בחוק.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] },
+      p3_msg: { page: 3, cat: 'הודעה לעובד', code: 'שירות', title: 'הודעה לעובד ומרכזי שירות (דוגמה)', desc: 'אזור הודעות כלליות ודרכי פנייה למרכזי השירות (בתבנית זו מוצגים פרטים כלליים פיקטיביים בלבד ללא פרטי קשר אמיתיים).', formula: 'טקסט הודעה כללי.', tags: { t:'—', bl:'—', g216:'—', kh:'—', r010:'—' }, groups: [] }
+    };
+    const EXPLANATION_KEYS = Object.keys(EXPLANATIONS);
+
+    // -------------------------------------------------------------------------
+    // 4. FORMATTING & MATH ENGINE
+    // -------------------------------------------------------------------------
+    function f(val, decimals = 2) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+      const n = Number(val);
+      const abs = Math.abs(n).toLocaleString('he-IL', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      return n < 0 ? `-${abs}` : abs;
+    }
+
+    function fShow(val, decimals = 2) {
+      return state.isBlank ? '—' : f(val, decimals);
+    }
+
+    function calcProgressiveTax(taxable) {
+      const brackets = [
+        { cap: 7010, rate: 0.10 },
+        { cap: 10060, rate: 0.14 },
+        { cap: 16150, rate: 0.20 },
+        { cap: 22440, rate: 0.31 },
+        { cap: 46690, rate: 0.35 },
+        { cap: 60130, rate: 0.47 },
+        { cap: Infinity, rate: 0.50 }
+      ];
+      let tax = 0, prev = 0, marginal = 10;
+      for (const b of brackets) {
+        if (taxable > prev) {
+          tax += (Math.min(taxable, b.cap) - prev) * b.rate;
+          marginal = Math.round(b.rate * 100);
+          prev = b.cap;
+        } else break;
+      }
+      return { rawTax: tax, marginal };
+    }
+
+    function computeAll() {
+      const inp = state.inputs;
+      const scale = Number(inp.scale) || 0;
+      const mgrAmt = scale * ((Number(inp.managerialPct) || 0) / 100);
+      const senAmt = Number(inp.seniorityAmt) || 0;
+      const supp2016 = Number(inp.supp2016) || 0;
+      const supp2023 = Number(inp.supp2023) || 0;
+      const effort = Number(inp.effort) || 0;
+      const degreeA = Number(inp.degreeA) || 0;
+      const degreeB = Number(inp.degreeB) || 0;
+
+      // 010 regular salary
+      const reg010 = scale + mgrAmt + senAmt + supp2016 + supp2023 + effort + degreeA + degreeB;
+      const stdH = Number(inp.standardHours) > 0 ? Number(inp.standardHours) : 173.33;
+      const hourlyRate = reg010 / stdH;
+
+      // Job payments
+      const p3301 = reg010 / 12;
+      const p3302 = reg010 / 12;
+      const p3303 = Number(inp.recuperation) || 0;
+      const totJob = reg010 + p3301 + p3302 + p3303;
+
+      // Overtime & special
+      const p110 = (Number(inp.h110) || 0) * hourlyRate * 1.35;
+      const p112 = (Number(inp.h112) || 0) * hourlyRate * 1.0;
+      const p120 = (Number(inp.h120) || 0) * hourlyRate * 0.78;
+      const p129 = (Number(inp.h129) || 0) * hourlyRate * 1.0;
+      const totOT = p110 + p112 + p120 + p129;
+
+      // Expenses
+      const p031 = (Number(inp.phoneUnits) || 0) * 0.24;
+      const p034 = Number(inp.carAmt) || 0;
+      const p070 = Number(inp.mealOT) || 0;
+      const p073 = (Number(inp.mealNightUnits) || 0) * 64.02;
+      const p078 = (Number(inp.milkUnits) || 0) * 10.71;
+      const p230 = Number(inp.carLicense230) || 0;
+      const totExp = p031 + p034 + p070 + p073 + p078 + p230;
+
+      // Other payments
+      const p019 = Number(inp.noAbs019) || 0;
+      const p028 = Number(inp.standby028) || 0;
+      const p140 = (Number(inp.h140) || 0) * hourlyRate * 1.0;
+      const p150 = Number(inp.inc150) || 0;
+      const p152 = Number(inp.inc152) || 0;
+      const p155 = Number(inp.inc155) || 0;
+      const p164 = (Number(inp.d164) || 0) * (hourlyRate * 7.0);
+      const p165 = (Number(inp.d165) || 0) * (hourlyRate * 8.4);
+      const p2236 = Number(inp.pensionFix2236) || 0;
+
+      // Gemel base 216 ("שכר למחוג") & 253 reduction
+      const gemelBase = totOT + p028 + 0.5 * (p150 + p152 + p155);
+      const fixed253 = Number(inp.fixed253) || 0;
+      const p253 = gemelBase > 0 ? -(0.01 * gemelBase + fixed253) : 0;
+      const totOth = p019 + p028 + p140 + p150 + p152 + p155 + p164 + p165 + p2236 + p253;
+
+      // Keren Hishtalmut base (323) & 499 imputed
+      const khSupplement = Number(inp.khSupplement) || 0;
+      const khBase = reg010 + p3301 + p3302 + p140 + p164 + p165 + khSupplement;
+      const z499 = Math.max(0, (khBase - STATUTORY.khCeiling) * 0.075);
+
+      // Periodic & Gross-up (496, 497 -> 581, 582, 584)
+      const p221 = (Number(inp.d221) || 0) * (hourlyRate * 8.4);
+      const p496 = Number(inp.grossUp496) || 0;
+      const grossUpPool = p496 + (Number(inp.z1242) || 0) + (Number(inp.z3159) || 0) + (Number(inp.z3242) || 0);
+
+      // Preliminary gross to estimate marginal rate for gross-up
+      const preImputed = (Number(inp.z244) || 0) + (Number(inp.z331) || 0) + (Number(inp.z377) || 0) +
+        (Number(inp.z379) || 0) + (Number(inp.z395) || 0) + z499 + (Number(inp.z1242) || 0) +
+        (Number(inp.z2287) || 0) + (Number(inp.z2396) || 0) + (Number(inp.z3159) || 0) + (Number(inp.z3242) || 0);
+      const preGross = totJob + totOT + totExp + p221 + p496 + totOth;
+      const preTaxable = Math.max(0, preGross + preImputed);
+      const preMargIT = calcProgressiveTax(preTaxable).marginal / 100;
+      const preMargBL = preTaxable < STATUTORY.blMaxCap ? 0.07 : 0;
+      const preMargHealth = preTaxable < STATUTORY.blMaxCap ? 0.0516 : 0;
+      const effMargTotal = Math.min(0.65, preMargIT + preMargBL + preMargHealth);
+      const p497 = grossUpPool > 0 ? Math.round((grossUpPool / (1 - effMargTotal) - grossUpPool) * 100) / 100 : 0;
+      const n581 = effMargTotal > 0 ? Math.round((p497 * (preMargIT / effMargTotal)) * 100) / 100 : 0;
+      const n582 = effMargTotal > 0 ? Math.round((p497 * (preMargBL / effMargTotal)) * 100) / 100 : 0;
+      const n584 = Math.round((p497 - n581 - n582) * 100) / 100;
+      const totalAdditionalMandatory = n581 + n582 + n584;
+
+      const totPer = p221 + p496 + p497;
+      const totalPayments = totJob + totOT + totExp + totPer + totOth;
+      const totalImputed = preImputed;
+      const taxableGross = Math.max(0, totalPayments + totalImputed);
+
+      // Provident funds
+      const budBase = Number(inp.budgetaryBaseOverride) > 0 ? Number(inp.budgetaryBaseOverride) : (reg010 + p140);
+      const f010Emp = budBase * 0.02;
+      const f559Emp = reg010 * 0.02;
+      const f153Emp = totalPayments > 0 ? 13.15 : 0;
+      const f153Er = totalPayments > 0 ? 26.31 : 0;
+      const f216Er = gemelBase * ((Number(inp.gemelErPct) || 7.5) / 100);
+      const f216Emp = gemelBase * ((Number(inp.gemelEmpPct) || 7.0) / 100);
+      const f323Er = khBase * 0.075;
+      const f323Emp = khBase * 0.025;
+      const totalEmployeeProvident = f010Emp + f559Emp + f153Emp + f216Emp + f323Emp;
+      const totalEmployerProvident = f153Er + f216Er + f323Er;
+
+      // Mandatory Taxes
+      const { rawTax: rawIncomeTax, marginal: marginalRate } = calcProgressiveTax(taxableGross);
+      const creditsTotal = (Number(inp.creditsResident) || 0) + (Number(inp.creditsExtra) || 0);
+      const creditsVal = creditsTotal * STATUTORY.creditPointValue;
+      const sec45a = Math.min(f010Emp + f559Emp + f216Emp, 9700 * 0.07) * 0.35;
+      const incomeTax = Math.max(0, rawIncomeTax - creditsVal - sec45a);
+
+      const blBase = Math.min(taxableGross, STATUTORY.blMaxCap);
+      const blRedSlice = Math.min(blBase, STATUTORY.blReducedCap);
+      const blFullSlice = Math.max(0, blBase - STATUTORY.blReducedCap);
+      const blTax = blRedSlice * 0.035 + blFullSlice * 0.07;
+      const healthTax = blRedSlice * 0.031 + blFullSlice * 0.0516;
+      const unionDues = Number(inp.unionFeeAmt) || 0;
+      const totalMandatoryTax = incomeTax + blTax + healthTax + unionDues;
+
+      // Commitments
+      const c565 = totalPayments > 0 ? Math.round(totalPayments * 0.004 * 100) / 100 : 0;
+      const c639 = inp.healthPkg ? 320 : 0;
+      const c691 = inp.healthPkg ? 44 : 0;
+      const c641 = (Number(inp.breakfastQty) || 0) * 3.54;
+      const c642 = (Number(inp.lunchQty) || 0) * 4.57;
+      const c644 = (Number(inp.packedQty) || 0) * 4.57;
+      const c645 = 0;
+      const c693 = inp.dentalPkg ? 160 : 0;
+      const c695 = inp.dentalPkg ? 23 : 0;
+      const c790 = totalPayments > 0 ? 20 : 0;
+      const c827 = 0;
+      const c866 = totalPayments > 0 ? 61.50 : 0;
+      const c867 = totalPayments > 0 ? 39.20 : 0;
+      const totalCommitments = c565 + c639 + c691 + c641 + c642 + c644 + c645 + c693 + c695 + c790 + c827 + c866 + c867;
+
+      // Net calculations
+      const netSalary = totalPayments - totalMandatoryTax - totalAdditionalMandatory - totalEmployeeProvident;
+      const netToPay = netSalary - totalCommitments;
+      const totalAllDeductions = totalMandatoryTax + totalAdditionalMandatory + totalEmployeeProvident + totalCommitments;
+
+      // Absences
+      const vacPrev = Number(inp.prevVacBal) || 0;
+      const vacUsed = Number(inp.vacationDays) || 0;
+      const vacAccrual = 2.08;
+      const vacNew = Math.max(0, vacPrev + vacAccrual - vacUsed);
+      const sickPrev = Number(inp.prevSickBal) || 0;
+      const sickUsed = Number(inp.sickDays) || 0;
+      const sickAccrual = 2.50;
+      const sickNew = Math.max(0, sickPrev + sickAccrual - sickUsed);
+
+      return {
+        inp, month: Number(inp.month) || 1,
+        scale, mgrAmt, senAmt, supp2016, supp2023, effort, degreeA, degreeB, reg010, hourlyRate,
+        p3301, p3302, p3303, totJob,
+        p110, p112, p120, p129, totOT,
+        p031, p034, p070, p073, p078, p230, totExp,
+        p221, p496, p497, grossUpPool, totPer,
+        p019, p028, p140, p150, p152, p155, p164, p165, p2236, p253, totOth,
+        totalPayments, z499, totalImputed, taxableGross,
+        marginalRate, creditsTotal, creditsVal, rawIncomeTax, sec45a, incomeTax,
+        blBase, blTax, healthTax, unionDues, totalMandatoryTax,
+        n581, n582, n584, totalAdditionalMandatory,
+        budBase, f010Emp, f559Emp, f153Emp, f153Er, gemelBase, f216Er, f216Emp, khBase, f323Er, f323Emp,
+        totalEmployeeProvident, totalEmployerProvident,
+        c565, c639, c691, c641, c642, c644, c645, c693, c695, c790, c827, c866, c867, totalCommitments,
+        netSalary, netToPay, totalAllDeductions,
+        vacPrev, vacUsed, vacAccrual, vacNew, sickPrev, sickUsed, sickAccrual, sickNew
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ROW / HIGHLIGHT / SEARCH HELPERS
+    // -------------------------------------------------------------------------
+    function getHlClass(key) {
+      if (state.highlight === 'none') return '';
+      const def = EXPLANATIONS[key];
+      if (!def || !def.groups || !def.groups.includes(state.highlight)) return '';
+      const map = { regular: 'hl-regular', gemel: 'hl-gemel', kh: 'hl-kh', impute: 'hl-impute', deduct: 'hl-deduct' };
+      return map[state.highlight] || '';
+    }
+
+    function isSearchHit(key, extraText = '') {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return false;
+      const def = EXPLANATIONS[key];
+      if (!def) return false;
+      return (def.code || '').toLowerCase().includes(q) ||
+        (def.title || '').toLowerCase().includes(q) ||
+        extraText.toLowerCase().includes(q);
+    }
+
+    function trAttrs(key, label = '') {
+      const hl = getHlClass(key);
+      const hit = isSearchHit(key, label) ? 'search-hit' : '';
+      return `data-key="${key}" onclick="openExplainModal('${key}')" class="click-item ${hl} ${hit}"`;
+    }
+
+    function dot() {
+      return `<span class="info-dot">i</span>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. RENDER ALL 3 PAYSLIP PAGES
+    // -------------------------------------------------------------------------
+    function renderPageHeader(pageNum) {
+      const id = state.isBlank ? null : FICTIONAL_IDENTITY;
+      const monthNames = ['', 'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+      const monthStr = id ? `${monthNames[state.inputs.month] || 'יוני'} 2026` : '—';
+      return `
+        <div onclick="openExplainModal('hdr_main')" class="click-item bg-slate-50 border-b-2 border-slate-700 px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-[11px]">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-900">${id ? 'חברת האנרגיה לדוגמה בע״מ' : 'שם החברה / המעסיק (—)'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">נאמן למקור · דוגמה</span>
+              ${dot()}
+            </div>
+            <div class="text-slate-500">כתובת: ${id ? id.company : '—'}</div>
+            <div class="text-slate-600 flex flex-wrap gap-x-3">
+              <span>תיק ניכויים: <strong class="num">${id ? id.dedFile : '—'}</strong></span>
+              <span>חברה: <strong class="num">${id ? id.compNum : '—'}</strong></span>
+              <span>מס׳ עובד: <strong class="num">${id ? id.empNum : '—'}</strong></span>
+            </div>
+          </div>
+          <div class="text-right sm:text-left space-y-0.5 text-slate-700">
+            <div class="font-extrabold text-sm text-hilan-navy">תלוש שכר לחודש: ${monthStr}</div>
+            <div>שם העובד: <strong>${id ? id.name : '—'}</strong> | ת״ז: <strong class="num">${id ? id.idNum : '—'}</strong></div>
+            <div class="text-slate-500">${id ? id.unit : 'יחידה / אתר / אגף: —'} · עמוד ${pageNum} מתוך 3</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage1(c) {
+      const id = state.isBlank ? null : FICTIONAL_IDENTITY;
+      const hiddenCls = (state.view !== 'all' && state.view !== '1') ? 'hidden page-hidden-print' : '';
+      return `
+        <section id="page1" class="payslip-page ${hiddenCls}">
+          ${renderPageHeader(1)}
+
+          <!-- Top Strip: Summary + Bank Details -->
+          <div class="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 border-b border-slate-200 bg-slate-50/40">
+            <div class="lg:col-span-9 overflow-x-auto">
+              <div class="ps-section-title rounded-t-md"><span>ריכוז הנתונים בתלוש שכר זה</span><span class="text-[10px] font-normal opacity-80">לחצו על כל שורה להסבר</span></div>
+              <table class="ps-table">
+                <thead>
+                  <tr>
+                    <th>סך-כל התשלומים</th>
+                    <th>ניכויי חובה - מסים</th>
+                    <th>ניכויי חובה נוספים</th>
+                    <th>קופות גמל בהסכם</th>
+                    <th>שכר נטו</th>
+                    <th>ניכויי התחייבות</th>
+                    <th class="!bg-emerald-50 !text-emerald-900">נטו לתשלום</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="font-bold text-[12px]">
+                    <td ${trAttrs('sum_gross')} class="num text-center">${fShow(c.totalPayments)}</td>
+                    <td ${trAttrs('sum_tax')} class="num text-center text-rose-700">${fShow(c.totalMandatoryTax)}</td>
+                    <td ${trAttrs('sum_add_tax')} class="num text-center text-rose-700">${fShow(c.totalAdditionalMandatory)}</td>
+                    <td ${trAttrs('sum_prov_emp')} class="num text-center text-rose-700">${fShow(c.totalEmployeeProvident)}</td>
+                    <td ${trAttrs('sum_net_salary')} class="num text-center text-slate-900">${fShow(c.netSalary)}</td>
+                    <td ${trAttrs('sum_commit')} class="num text-center text-rose-700">${fShow(c.totalCommitments)}</td>
+                    <td ${trAttrs('sum_net_pay')} class="num text-center text-emerald-800 bg-emerald-50 text-[13px] font-extrabold">${fShow(c.netToPay)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-3">
+              <div class="ps-section-title rounded-t-md">פרטי חשבון הבנק</div>
+              <table class="ps-table">
+                <thead><tr><th>בנק</th><th>סניף</th><th>מספר חשבון</th></tr></thead>
+                <tbody>
+                  <tr ${trAttrs('hdr_bank')} class="text-center font-bold">
+                    <td class="num">${id ? id.bank : '—'}</td>
+                    <td class="num">${id ? id.branch : '—'}</td>
+                    <td class="num">${id ? id.account : '—'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Main Body Grid: Right Narrow Column (Regular, Attendance, Personal) + Left Wide Column (Payments) -->
+          <div class="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- RIGHT COLUMN (4 cols) -->
+            <div class="lg:col-span-4 space-y-3">
+              <!-- מרכיבי שכר רגיל -->
+              <div>
+                <div class="ps-section-title rounded-t-md"><span>מרכיבי שכר רגיל</span><span class="text-[10px]">010</span></div>
+                <table class="ps-table">
+                  <thead><tr><th>תיאור</th><th>יחידות</th><th class="text-left">סכום</th></tr></thead>
+                  <tbody>
+                    <tr ${trAttrs('reg_scale')}><td>סולם שכר ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.scale)}</td></tr>
+                    <tr ${trAttrs('reg_mgr')}><td>ת. תפקיד פיקודי ${dot()}</td><td class="num">${state.isBlank ? '—' : c.inp.managerialPct + '%'}</td><td class="num text-left">${fShow(c.mgrAmt)}</td></tr>
+                    <tr ${trAttrs('reg_sen')}><td>תוספת ותק ${dot()}</td><td class="num">${id ? id.seniorityYrs : '—'}</td><td class="num text-left">${fShow(c.senAmt)}</td></tr>
+                    <tr ${trAttrs('reg_2016')}><td>ת. שקלית 2016 ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.supp2016)}</td></tr>
+                    <tr ${trAttrs('reg_2023')}><td>ת. שקלית 2023 ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.supp2023)}</td></tr>
+                    <tr ${trAttrs('reg_eff')}><td>תוספת מאמץ ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.effort)}</td></tr>
+                    <tr ${trAttrs('reg_degA')}><td>גמול השתלמות (א׳) ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.degreeA)}</td></tr>
+                    <tr ${trAttrs('reg_degB')}><td>גמול השתלמות ב׳ ${dot()}</td><td class="num">—</td><td class="num text-left">${fShow(c.degreeB)}</td></tr>
+                    <tr ${trAttrs('reg_tot')} class="ps-total-row"><td colspan="2">סה״כ מרכיבי שכר רגיל ${dot()}</td><td class="num text-left">${fShow(c.reg010)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- מרכיבי נוכחות -->
+              <div>
+                <div class="ps-section-title rounded-t-md">מרכיבי נוכחות</div>
+                <table class="ps-table">
+                  <thead><tr><th>תיאור</th><th class="text-left">יחידות</th></tr></thead>
+                  <tbody ${trAttrs('att_block')}>
+                    <tr><td>ימי עבודה ${dot()}</td><td class="num text-left">${fShow(c.inp.workDays, 2)}</td></tr>
+                    <tr><td>ימי חופש שנתי</td><td class="num text-left">${fShow(c.inp.vacationDays, 2)}</td></tr>
+                    <tr><td>ימי ח. שבועי/לילה</td><td class="num text-left">${state.isBlank ? '—' : '0.00'}</td></tr>
+                    <tr><td>ימי הדרכה</td><td class="num text-left">${fShow(c.inp.trainingDays, 2)}</td></tr>
+                    <tr><td>סה״כ ימי מחלה</td><td class="num text-left">${fShow(c.inp.sickDays, 2)}</td></tr>
+                    <tr><td>ימי היעדרות בתשלום</td><td class="num text-left">${fShow(c.inp.vacationDays + c.inp.sickDays + c.inp.trainingDays, 2)}</td></tr>
+                    <tr class="font-bold"><td>סה״כ ימי תשלום</td><td class="num text-left">${fShow(c.inp.workDays + c.inp.vacationDays + c.inp.sickDays + c.inp.trainingDays, 2)}</td></tr>
+                    <tr><td>י״ע ביום מנוחה</td><td class="num text-left">${state.isBlank ? '—' : '0.00'}</td></tr>
+                    <tr><td>שעות רגילות</td><td class="num text-left">${fShow(c.inp.workDays * 8, 2)}</td></tr>
+                    <tr><td>סה״כ ש״נ 100%</td><td class="num text-left">${fShow(c.inp.h110 + c.inp.h112 + c.inp.h120 + c.inp.h129, 2)}</td></tr>
+                    <tr><td>סה״כ ש״מ 100%</td><td class="num text-left">${fShow(c.inp.h140, 2)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- תעריפים -->
+              <div>
+                <div class="ps-section-title rounded-t-md">תעריפים</div>
+                <table class="ps-table">
+                  <tbody>
+                    <tr ${trAttrs('rate_curr')}><td>ש. שוטף ${dot()}</td><td class="num text-left font-bold">${fShow(c.hourlyRate)}</td></tr>
+                    <tr ${trAttrs('rate_curr')}><td>ש. קודם</td><td class="num text-left">${fShow(c.hourlyRate)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- נתונים אישיים -->
+              <div>
+                <div class="ps-section-title rounded-t-md">נתונים אישיים</div>
+                <table class="ps-table">
+                  <tbody ${trAttrs('pers_info')}>
+                    <tr><td>מין העובד</td><td class="text-left">${id ? id.gender : '—'}</td></tr>
+                    <tr><td>מצב משפחתי</td><td class="text-left">${id ? id.marital : '—'}</td></tr>
+                    <tr><td>הכנסה לבן זוג</td><td class="text-left">${id ? id.spouseIncome : '—'}</td></tr>
+                    <tr><td>קופת-חולים</td><td class="text-left">${id ? id.hmo : '—'}</td></tr>
+                    <tr><td>הסתדרות</td><td class="text-left">${id ? id.union : '—'}</td></tr>
+                    <tr><td>ביטוח לאומי</td><td class="text-left">${id ? id.blType : '—'}</td></tr>
+                    <tr><td>מס הכנסה</td><td class="text-left">${id ? id.taxMethod : '—'}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- נתוני העסקה וותק -->
+              <div>
+                <div class="ps-section-title rounded-t-md">נתוני העסקה וותק</div>
+                <table class="ps-table">
+                  <tbody ${trAttrs('emp_info')}>
+                    <tr><td>ותק בעבודה</td><td class="text-left num">${id ? id.seniorityYrs : '—'}</td></tr>
+                    <tr><td>הסכם</td><td class="text-left">${id ? id.agreement : '—'}</td></tr>
+                    <tr><td>תפקיד</td><td class="text-left">${id ? id.role : '—'}</td></tr>
+                    <tr><td>מעמד</td><td class="text-left">${id ? id.status : '—'}</td></tr>
+                    <tr><td>דירוג</td><td class="text-left">${id ? id.rating : '—'}</td></tr>
+                    <tr><td>דרגה / מתאריך</td><td class="text-left">${id ? id.grade : '—'}</td></tr>
+                    <tr><td>דרגה נוספת</td><td class="text-left">${id ? id.extraGrade : '—'}</td></tr>
+                    <tr><td>אחוז משרה</td><td class="text-left num font-bold">${id ? id.jobPct : '—'}</td></tr>
+                    <tr><td>התחלת עבודה</td><td class="text-left num">${id ? id.startDate : '—'}</td></tr>
+                    <tr><td>ת. פרישה מתוכנן</td><td class="text-left num">${id ? id.retireDate : '—'}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- LEFT WIDE COLUMN (8 cols): Payments & Imputed -->
+            <div class="lg:col-span-8 space-y-3">
+              <div class="overflow-x-auto">
+                <div class="ps-section-title rounded-t-md"><span>פירוט התשלומים</span><span class="text-[10px] font-normal">סמל | תיאור | תעריף | אחוז | כמות | סכום</span></div>
+                <table class="ps-table">
+                  <thead>
+                    <tr>
+                      <th class="w-12">סמל</th>
+                      <th>תיאור</th>
+                      <th class="w-16 text-left">תעריף</th>
+                      <th class="w-12 text-left">אחוז</th>
+                      <th class="w-14 text-left">כמות</th>
+                      <th class="w-24 text-left">סכום לתשלום</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- בגין משרה -->
+                    <tr class="ps-sub-header"><td colspan="6">תשלומים בגין משרה</td></tr>
+                    <tr ${trAttrs('p010')}><td class="num">010</td><td>שכר רגיל ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left font-bold">${fShow(c.reg010)}</td></tr>
+                    <tr ${trAttrs('p3301')}><td class="num">3301</td><td>שכר י״ג חודשי ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p3301)}</td></tr>
+                    <tr ${trAttrs('p3302')}><td class="num">3302</td><td>שכר י״ד חודשי ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p3302)}</td></tr>
+                    <tr ${trAttrs('p3303')}><td class="num">3303</td><td>דמי הבראה חודשי ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p3303)}</td></tr>
+                    <tr ${trAttrs('p_tot_job')} class="ps-total-row"><td colspan="5">סה״כ תשלומים בגין משרה ${dot()}</td><td class="num text-left">${fShow(c.totJob)}</td></tr>
+
+                    <!-- שעות נוספות ומאמץ מיוחד -->
+                    <tr class="ps-sub-header"><td colspan="6">תשלומים בגין שעות נוספות ומאמץ מיוחד</td></tr>
+                    <tr ${trAttrs('p110')}><td class="num">110</td><td>שכר שעות נוספות ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate)}</td><td class="num text-left">135%</td><td class="num text-left">${fShow(c.inp.h110)}</td><td class="num text-left">${fShow(c.p110)}</td></tr>
+                    <tr ${trAttrs('p112')}><td class="num">112</td><td>עב. מיוחדות / פחם ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate)}</td><td class="num text-left">100%</td><td class="num text-left">${fShow(c.inp.h112)}</td><td class="num text-left">${fShow(c.p112)}</td></tr>
+                    <tr ${trAttrs('p120')}><td class="num">120</td><td>פיצוי עבוד. בחו״מ ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate * 0.78)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.h120)}</td><td class="num text-left">${fShow(c.p120)}</td></tr>
+                    <tr ${trAttrs('p129')}><td class="num">129</td><td>תמריץ קסם ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.h129)}</td><td class="num text-left">${fShow(c.p129)}</td></tr>
+                    <tr ${trAttrs('p_tot_ot')} class="ps-total-row"><td colspan="5">סה״כ תשלומים בגין שעות נוספות ומאמץ מיוחד ${dot()}</td><td class="num text-left">${fShow(c.totOT)}</td></tr>
+
+                    <!-- הוצאות -->
+                    <tr class="ps-sub-header"><td colspan="6">תשלומים בגין הוצאות</td></tr>
+                    <tr ${trAttrs('p031')}><td class="num">031</td><td>אחזקת טלפון ${dot()}</td><td class="num text-left">0.24</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.phoneUnits, 0)}</td><td class="num text-left">${fShow(c.p031)}</td></tr>
+                    <tr ${trAttrs('p034')}><td class="num">034</td><td>אחזקת רכב ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p034)}</td></tr>
+                    <tr ${trAttrs('p070')}><td class="num">070</td><td>דמי כלכלה ש״נ ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p070)}</td></tr>
+                    <tr ${trAttrs('p073')}><td class="num">073</td><td>כלכלה ערב לילה ${dot()}</td><td class="num text-left">64.02</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.mealNightUnits, 0)}</td><td class="num text-left">${fShow(c.p073)}</td></tr>
+                    <tr ${trAttrs('p078')}><td class="num">078</td><td>תוספת חלב ${dot()}</td><td class="num text-left">10.71</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.milkUnits, 0)}</td><td class="num text-left">${fShow(c.p078)}</td></tr>
+                    <tr ${trAttrs('p230')}><td class="num">230</td><td>רישיון רכב ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p230)}</td></tr>
+                    <tr ${trAttrs('p_tot_exp')} class="ps-total-row"><td colspan="5">סה״כ תשלומים בגין הוצאות ${dot()}</td><td class="num text-left">${fShow(c.totExp)}</td></tr>
+
+                    <!-- תשלומים תקופתיים -->
+                    <tr class="ps-sub-header"><td colspan="6">תשלומים תקופתיים</td></tr>
+                    <tr ${trAttrs('p221')}><td class="num">221</td><td>פדיון ח. שבועי ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate * 8.4)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.d221)}</td><td class="num text-left">${fShow(c.p221)}</td></tr>
+                    <tr ${trAttrs('p496')}><td class="num">496</td><td>ברוטו לגילום ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p496)}</td></tr>
+                    <tr ${trAttrs('p497')}><td class="num">497</td><td>גילום ברוטו ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p497)}</td></tr>
+                    <tr ${trAttrs('p_tot_per')} class="ps-total-row"><td colspan="5">סה״כ תשלומים תקופתיים ${dot()}</td><td class="num text-left">${fShow(c.totPer)}</td></tr>
+
+                    <!-- תשלומים אחרים -->
+                    <tr class="ps-sub-header"><td colspan="6">תשלומים אחרים</td></tr>
+                    <tr ${trAttrs('p019')}><td class="num">019</td><td>זיכוי אי היעדרות ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p019)}</td></tr>
+                    <tr ${trAttrs('p028')}><td class="num">028</td><td>תוספת כוננות ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p028)}</td></tr>
+                    <tr ${trAttrs('p140')}><td class="num">140</td><td>תוספת משמרת ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.h140)}</td><td class="num text-left">${fShow(c.p140)}</td></tr>
+                    <tr ${trAttrs('p150')}><td class="num">150</td><td>שכר עידוד ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p150)}</td></tr>
+                    <tr ${trAttrs('p152')}><td class="num">152</td><td>שכר עידוד - הדרכה ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p152)}</td></tr>
+                    <tr ${trAttrs('p155')}><td class="num">155</td><td>שכר עידוד בחופש ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.p155)}</td></tr>
+                    <tr ${trAttrs('p164')}><td class="num">164</td><td>שכר משמרת במחלה ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate * 7.0)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.d164)}</td><td class="num text-left">${fShow(c.p164)}</td></tr>
+                    <tr ${trAttrs('p165')}><td class="num">165</td><td>שכר משמרת בחופש ${dot()}</td><td class="num text-left">${fShow(c.hourlyRate * 8.4)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.inp.d165)}</td><td class="num text-left">${fShow(c.p165)}</td></tr>
+                    <tr ${trAttrs('p2236')}><td class="num">2236</td><td>תיקון פנסיוני ${dot()}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left text-rose-700">${fShow(c.p2236)}</td></tr>
+                    <tr ${trAttrs('p253')}><td class="num">253</td><td>הפחתת גמל ${dot()}</td><td class="num text-left">—</td><td class="num text-left">1%</td><td class="num text-left">—</td><td class="num text-left text-rose-700 font-bold">${fShow(c.p253)}</td></tr>
+                    <tr ${trAttrs('p_tot_oth')} class="ps-total-row"><td colspan="5">סה״כ תשלומים אחרים ${dot()}</td><td class="num text-left">${fShow(c.totOth)}</td></tr>
+
+                    <!-- מידע נוסף -->
+                    <tr class="ps-sub-header"><td colspan="6">מידע נוסף</td></tr>
+                    <tr ${trAttrs('info_439')}><td class="num">439</td><td>ש״נ בפועל ${dot()}</td><td colspan="3" class="num text-left">${fShow(c.inp.h110 + c.inp.h112 + c.inp.h120 + c.inp.h129, 2)}</td><td class="num text-left text-slate-400">—</td></tr>
+                    <tr ${trAttrs('info_1456')}><td class="num">1456</td><td>שעות מרביים ${dot()}</td><td colspan="3" class="num text-left">${state.isBlank ? '—' : '176.00'}</td><td class="num text-left text-slate-400">—</td></tr>
+                    <tr ${trAttrs('info_1464')}><td class="num">1464</td><td>י. עבודה מרביים ${dot()}</td><td colspan="3" class="num text-left">${state.isBlank ? '—' : '22.00'}</td><td class="num text-left text-slate-400">—</td></tr>
+
+                    <!-- זקיפות שכר -->
+                    <tr class="ps-sub-header"><td colspan="4">זקיפות שכר (שווי למס בלבד — לא נכנס לנטו)</td><th class="text-left">סכום הזקיפה</th><th class="text-left">סכום הגילום</th></tr>
+                    <tr ${trAttrs('z244')}><td class="num">244</td><td colspan="3">ז. בגין ט. סלולרי ${dot()}</td><td class="num text-left">${fShow(c.inp.z244)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z331')}><td class="num">331</td><td colspan="3">זק. בגין שי ${dot()}</td><td class="num text-left">${fShow(c.inp.z331)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z377')}><td class="num">377</td><td colspan="3">ז. בגין טובין ${dot()}</td><td class="num text-left">${fShow(c.inp.z377)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z379')}><td class="num">379</td><td colspan="3">ז. ריזיקו כלל ${dot()}</td><td class="num text-left">${fShow(c.inp.z379)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z395')}><td class="num">395</td><td colspan="3">ז. ארוחות ${dot()}</td><td class="num text-left">${fShow(c.inp.z395)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z499')}><td class="num">499</td><td colspan="3">קה״ש מעל תקרה ${dot()}</td><td class="num text-left font-bold text-purple-800">${fShow(c.z499)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z1242')}><td class="num">1242</td><td colspan="3">שווה כסף לגילום (תקופתי) ${dot()}</td><td class="num text-left">${fShow(c.inp.z1242)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z2287')}><td class="num">2287</td><td colspan="3">ז. ביטוח מחל/תאו ${dot()}</td><td class="num text-left">${fShow(c.inp.z2287)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z2396')}><td class="num">2396</td><td colspan="3">ז. דמי חבר ומ״א ${dot()}</td><td class="num text-left text-emerald-700">${fShow(c.inp.z2396)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z3159')}><td class="num">3159</td><td colspan="3">תקצ. נופש לגילום ${dot()}</td><td class="num text-left">${fShow(c.inp.z3159)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z3242')}><td class="num">3242</td><td colspan="3">שווה כסף לגילום (כללי) ${dot()}</td><td class="num text-left">${fShow(c.inp.z3242)}</td><td class="num text-left">—</td></tr>
+                    <tr ${trAttrs('z_tot')} class="ps-total-row"><td colspan="4">סה״כ זקיפות שכר ${dot()}</td><td class="num text-left">${fShow(c.totalImputed)}</td><td class="num text-left">${fShow(c.p497)}</td></tr>
+                    <tr ${trAttrs('sum_gross')} class="!bg-slate-800 !text-white font-extrabold text-[12px]"><td colspan="5" class="!border-slate-700">סה״כ תשלומים (ברוטו)</td><td class="num text-left !border-slate-700">${fShow(c.totalPayments)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Strip Page 1: נתונים חודשיים -->
+          <div class="bg-slate-50 border-t border-slate-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap gap-x-5 gap-y-1">
+              <span ${trAttrs('m_taxgross')} class="px-1.5 py-0.5 rounded">ברוטו למס הכנסה: <strong class="num">${fShow(c.taxableGross, 0)}</strong></span>
+              <span ${trAttrs('m_marginal')} class="px-1.5 py-0.5 rounded">אחוז מס שולי: <strong class="num">${state.isBlank ? '—' : c.marginalRate + '%'}</strong></span>
+              <span ${trAttrs('m_credits')} class="px-1.5 py-0.5 rounded">נקודות זיכוי: <strong class="num">${state.isBlank ? '—' : c.creditsTotal.toFixed(2)}</strong></span>
+              <span ${trAttrs('m_blgross')} class="px-1.5 py-0.5 rounded">ברוטו לב. לאומי: <strong class="num">${fShow(c.blBase, 0)}</strong></span>
+              <span ${trAttrs('m_blgross')} class="px-1.5 py-0.5 rounded">תקרת ב״ל: <strong class="num">51,910</strong></span>
+            </div>
+            <div class="text-slate-500 font-bold">עמוד 1 מתוך 3</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPage2(c) {
+      const m = state.inputs.month || 6;
+      const hiddenCls = (state.view !== 'all' && state.view !== '2') ? 'hidden page-hidden-print' : '';
+      const ytd = (val) => state.isBlank ? '—' : f(val * m, 0);
+
+      const ytdItems = [
+        ['ברוטו רגיל', ytd(c.reg010 + c.p3301 + c.p3302)],
+        ['ברוטו לא קבוע', ytd(c.totOT + c.p150 + c.p152 + c.p155)],
+        ['שכר משמרות', ytd(c.p140 + c.p164 + c.p165)],
+        ['ברוטו למס הכנסה', ytd(c.taxableGross)],
+        ['שווי כסף נטו', ytd(c.totalImputed)],
+        ['גילום מס', ytd(c.n581)],
+        ['גילום ב.ל.', ytd(c.n582)],
+        ['גילום ב.ב.', ytd(c.n584)],
+        ['פטור ממס', state.isBlank ? '—' : '0'],
+        ['מס רגיל', ytd(c.incomeTax)],
+        ['מס על ברוטו לא קבוע', state.isBlank ? '—' : '0'],
+        ['הכנסה לא מבוטחת', ytd(c.totExp + c.p3303)],
+        ['ניכוי לקצבה כעמית עצמאי', ytd(c.f559Emp)],
+        ['ניכוי ביטוח חיים 25%', ytd(c.f153Emp * 0.25)],
+        ['ניכוי לסעיף 45א 35%', ytd(c.sec45a)],
+        ['ערך נקודות זיכוי', ytd(c.creditsVal)],
+        ['הכנסה חייבת במס', ytd(c.taxableGross)],
+        ['שכר חייב ביטוח לאומי', ytd(c.blBase)],
+        ['רכיב לקו״ג: החזר הוצאות', ytd(c.totExp)],
+        ['רכיב לקו״ג: שעות נוספות', ytd(c.totOT)],
+        ['רכיב לקו״ג: אחר', ytd(c.totalPayments - c.totExp - c.totOT)]
+      ];
+
+      return `
+        <section id="page2" class="payslip-page ${hiddenCls}">
+          ${renderPageHeader(2)}
+          <div class="p-3 sm:p-4 space-y-4">
+
+            <!-- 1. ניכויי חובה - מסים -->
+            <div class="overflow-x-auto">
+              <div class="ps-section-title rounded-t-md">ניכויי חובה - מסים</div>
+              <table class="ps-table">
+                <thead>
+                  <tr>
+                    <th>מס הכנסה</th><th>ביטוח לאומי</th><th>הפרשי ב. לאומי</th><th>ביטוח בריאות</th><th>הפרשי ב. בריאות דמי חבר</th><th>סה״כ ניכויי חובה</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="font-bold text-center">
+                    <td ${trAttrs('t_income')} class="num">${fShow(c.incomeTax)}</td>
+                    <td ${trAttrs('t_bl')} class="num">${fShow(c.blTax)}</td>
+                    <td ${trAttrs('t_bldiff')} class="num">${state.isBlank ? '—' : '0.00'}</td>
+                    <td ${trAttrs('t_health')} class="num">${fShow(c.healthTax)}</td>
+                    <td ${trAttrs('t_union')} class="num">${fShow(c.unionDues)}</td>
+                    <td ${trAttrs('sum_tax')} class="num bg-rose-50 text-rose-800">${fShow(c.totalMandatoryTax)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 2. ניכויי חובה נוספים (מגולמים) -->
+            <div class="overflow-x-auto">
+              <div class="ps-section-title rounded-t-md">ניכויי חובה נוספים (מסים מגולמים)</div>
+              <table class="ps-table">
+                <thead><tr><th class="w-12">סמל</th><th>תיאור הניכוי</th><th>כמות</th><th>מתאריך</th><th>תקופה</th><th>יתרה</th><th>מצטבר</th><th>סימוכין</th><th class="text-left">סכום הניכוי</th></tr></thead>
+                <tbody>
+                  <tr ${trAttrs('t_581')}><td class="num">581</td><td>מס הכנסה מגולם ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num">${ytd(c.n581)}</td><td>—</td><td class="num text-left">${fShow(c.n581)}</td></tr>
+                  <tr ${trAttrs('t_582')}><td class="num">582</td><td>ב. לאומי מגולם ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num">${ytd(c.n582)}</td><td>—</td><td class="num text-left">${fShow(c.n582)}</td></tr>
+                  <tr ${trAttrs('t_584')}><td class="num">584</td><td>ב. בריאות מגולם ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num">${ytd(c.n584)}</td><td>—</td><td class="num text-left">${fShow(c.n584)}</td></tr>
+                  <tr ${trAttrs('sum_add_tax')} class="ps-total-row"><td colspan="8">סה״כ ניכויי חובה נוספים ${dot()}</td><td class="num text-left text-rose-800">${fShow(c.totalAdditionalMandatory)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 3. ניכויים והפרשות לקופות גמל -->
+            <div class="overflow-x-auto">
+              <div class="ps-section-title rounded-t-md">ניכויים והפרשות לקופות גמל וקרן השתלמות</div>
+              <table class="ps-table">
+                <thead>
+                  <tr>
+                    <th class="w-12">קופה</th><th>שם ומספר חשבון</th><th>סוג הקופה</th><th class="text-left">סכום בסיס</th><th class="text-left">אחוז הפרשה</th><th class="text-left">הפרשת מעסיק</th><th class="text-left">אחוז הניכוי</th><th class="text-left">סכום הניכוי</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ${trAttrs('f010')}><td class="num">010</td><td>ניכוי תקציבית ${dot()}</td><td>קצבה שכיר-תג.</td><td class="num text-left">${fShow(c.budBase)}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">2.00%</td><td class="num text-left">${fShow(c.f010Emp)}</td></tr>
+                  <tr ${trAttrs('f559')}><td class="num">559</td><td>מחוג (דוגמה) ${dot()}</td><td>קצבה עצמאי</td><td class="num text-left">${fShow(c.reg010)}</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">2.00%</td><td class="num text-left">${fShow(c.f559Emp)}</td></tr>
+                  <tr ${trAttrs('f153')}><td class="num">153</td><td>ריזיקו כלל (דוגמה) ${dot()}</td><td>ביטוח חיים</td><td class="num text-left">—</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.f153Er)}</td><td class="num text-left">—</td><td class="num text-left">${fShow(c.f153Emp)}</td></tr>
+                  <tr ${trAttrs('f216')}><td class="num">216</td><td>קופת גמל (דוגמה) — שכר למחוג ${dot()}</td><td>קצבה שכיר-תג.</td><td class="num text-left font-bold">${fShow(c.gemelBase)}</td><td class="num text-left">${c.inp.gemelErPct.toFixed(2)}%</td><td class="num text-left text-emerald-700 font-bold">${fShow(c.f216Er)}</td><td class="num text-left">${c.inp.gemelEmpPct.toFixed(2)}%</td><td class="num text-left font-bold">${fShow(c.f216Emp)}</td></tr>
+                  <tr ${trAttrs('f323')}><td class="num">323</td><td>קרן השתלמות (דוגמה) ${dot()}</td><td>קרן השתלמות</td><td class="num text-left font-bold">${fShow(c.khBase)}</td><td class="num text-left">7.50%</td><td class="num text-left text-emerald-700 font-bold">${fShow(c.f323Er)}</td><td class="num text-left">2.50%</td><td class="num text-left font-bold">${fShow(c.f323Emp)}</td></tr>
+                  <tr ${trAttrs('sum_prov_emp')} class="ps-total-row"><td colspan="5">סה״כ קופות גמל בהסכם ${dot()}</td><td class="num text-left text-emerald-800">${fShow(c.totalEmployerProvident)}</td><td></td><td class="num text-left">${fShow(c.totalEmployeeProvident)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 4. ניכויי התחייבות -->
+            <div class="overflow-x-auto">
+              <div class="ps-section-title rounded-t-md">ניכויי התחייבות</div>
+              <table class="ps-table">
+                <thead><tr><th class="w-12">סמל</th><th>תיאור הניכוי</th><th>כמות</th><th>מתאריך</th><th>תקופה</th><th>יתרה</th><th>מצטבר</th><th>סימוכין</th><th class="text-left">סכום הניכוי</th></tr></thead>
+                <tbody>
+                  <tr ${trAttrs('c565')}><td class="num">565</td><td>מס ועד עובדים ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c565)}</td></tr>
+                  <tr ${trAttrs('c639')}><td class="num">639</td><td>בט. משלים משפחה ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c639)}</td></tr>
+                  <tr ${trAttrs('c641')}><td class="num">641</td><td>ארוחת בוקר ${dot()}</td><td class="num">${fShow(c.inp.breakfastQty, 0)}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c641)}</td></tr>
+                  <tr ${trAttrs('c641')}><td class="num">642</td><td>ארוחת צהריים</td><td class="num">${fShow(c.inp.lunchQty, 0)}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c642)}</td></tr>
+                  <tr ${trAttrs('c641')}><td class="num">644</td><td>ארוחת ערב/צהריים ארוזה</td><td class="num">${fShow(c.inp.packedQty, 0)}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c644)}</td></tr>
+                  <tr ${trAttrs('c641')}><td class="num">645</td><td>ארוחת בוקר ארוזה</td><td class="num">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c645)}</td></tr>
+                  <tr ${trAttrs('c639')}><td class="num">691</td><td>ביטוח משלים</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c691)}</td></tr>
+                  <tr ${trAttrs('c693')}><td class="num">693</td><td>ב. שיניים משפ. ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c693)}</td></tr>
+                  <tr ${trAttrs('c693')}><td class="num">695</td><td>ביטוח שיניים</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c695)}</td></tr>
+                  <tr ${trAttrs('c790')}><td class="num">790</td><td>תרומה ועד ${dot()}</td><td>—</td><td>—</td><td>קבוע</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c790)}</td></tr>
+                  <tr ${trAttrs('c827')}><td class="num">827/829</td><td>יום גיבוש / יום העובד ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c827)}</td></tr>
+                  <tr ${trAttrs('c866')}><td class="num">866</td><td>נ. ביטוח מחל/תאו ${dot()}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c866)}</td></tr>
+                  <tr ${trAttrs('c866')}><td class="num">867</td><td>ב. זוג תאונה</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num text-left">${fShow(c.c867)}</td></tr>
+                  <tr ${trAttrs('sum_commit')} class="ps-total-row"><td colspan="8">סה״כ ניכויי התחייבות ${dot()}</td><td class="num text-left text-rose-800">${fShow(c.totalCommitments)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 5. סכומים מצטברים לשנת המס + יחידות מס + נקודות זיכוי -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <div class="lg:col-span-7">
+                <div class="ps-section-title rounded-t-md"><span>סכומים מצטברים לשנת המס (21 סעיפים)</span><span class="text-[10px]">${state.isBlank ? '—' : `חודשים 1–${m}`}</span></div>
+                <div ${trAttrs('ytd_grid')} class="grid grid-cols-1 sm:grid-cols-2 border border-slate-200 border-t-0 text-[11px]">
+                  ${ytdItems.map(([k, v]) => `
+                    <div class="flex justify-between px-2 py-1 border-b border-l border-slate-200">
+                      <span class="text-slate-600">${k}</span>
+                      <span class="num font-bold text-slate-900">${v}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 space-y-3">
+                <!-- יחידות מס -->
+                <div>
+                  <div class="ps-section-title rounded-t-md">יחידות מס (12 חודשים)</div>
+                  <table class="ps-table text-center">
+                    <tbody ${trAttrs('tax_units')}>
+                      <tr class="bg-slate-50 font-bold"><td>01</td><td>02</td><td>03</td><td>04</td><td>05</td><td>06</td></tr>
+                      <tr>${[1,2,3,4,5,6].map(i => `<td class="num">${state.isBlank ? '—' : (i <= m ? '25' : '—')}</td>`).join('')}</tr>
+                      <tr class="bg-slate-50 font-bold"><td>07</td><td>08</td><td>09</td><td>10</td><td>11</td><td>12</td></tr>
+                      <tr>${[7,8,9,10,11,12].map(i => `<td class="num">${state.isBlank ? '—' : (i <= m ? '25' : '—')}</td>`).join('')}</tr>
+                      <tr class="font-bold bg-slate-100"><td colspan="4">סה״כ יחידות מס</td><td colspan="2" class="num">${state.isBlank ? '—' : m * 25}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- פירוט נקודות זיכוי -->
+                <div>
+                  <div class="ps-section-title rounded-t-md">פירוט נקודות זיכוי</div>
+                  <table class="ps-table">
+                    <tbody ${trAttrs('cred_detail')}>
+                      <tr><td>תושב ישראל ${dot()}</td><td class="num text-left font-bold">${state.isBlank ? '—' : Number(c.inp.creditsResident).toFixed(2)}</td></tr>
+                      <tr><td>נקודות זיכוי נוספות</td><td class="num text-left font-bold">${state.isBlank ? '—' : Number(c.inp.creditsExtra).toFixed(2)}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- מצטבר קופות גמל וקה״ש -->
+                <div>
+                  <div class="ps-section-title rounded-t-md">נתונים מצטברים של קופות גמל וקרן השתלמות</div>
+                  <table class="ps-table">
+                    <thead><tr><th>פרטים</th><th class="text-left">שכר בסיס</th><th class="text-left">הפרשה</th><th class="text-left">שווי</th><th>%</th></tr></thead>
+                    <tbody ${trAttrs('ytd_funds')}>
+                      <tr><td>קרן השתלמות ${dot()}</td><td class="num text-left">${ytd(c.khBase)}</td><td class="num text-left">${ytd(c.f323Er)}</td><td class="num text-left">${ytd(c.z499)}</td><td class="num">7.50%</td></tr>
+                      <tr><td>קופ״ג לחיסכון (216)</td><td class="num text-left">${ytd(c.gemelBase)}</td><td class="num text-left">${ytd(c.f216Er)}</td><td class="num text-left">—</td><td class="num">${c.inp.gemelErPct.toFixed(2)}%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. היעדרויות -->
+            <div class="overflow-x-auto">
+              <div class="ps-section-title rounded-t-md">היעדרויות</div>
+              <table class="ps-table">
+                <thead>
+                  <tr><th>פרטים</th><th>מכסה שנתית</th><th>יתרה קודמת</th><th>זיכוי החודש</th><th>ניצול החודש</th><th>זיכוי מצטבר</th><th>ניצול מצטבר</th><th>יתרה חדשה</th></tr>
+                </thead>
+                <tbody ${trAttrs('abs_table')} class="text-center">
+                  <tr><td class="text-right font-semibold">ימי חופש ${dot()}</td><td class="num">25.00</td><td class="num">${fShow(c.vacPrev)}</td><td class="num">${state.isBlank ? '—' : c.vacAccrual.toFixed(2)}</td><td class="num">${fShow(c.vacUsed)}</td><td class="num">${state.isBlank ? '—' : (c.vacAccrual * m).toFixed(2)}</td><td class="num">${fShow(c.vacUsed)}</td><td class="num font-bold">${fShow(c.vacNew)}</td></tr>
+                  <tr><td class="text-right font-semibold">ימי מחלה</td><td class="num">30.00</td><td class="num">${fShow(c.sickPrev)}</td><td class="num">${state.isBlank ? '—' : c.sickAccrual.toFixed(2)}</td><td class="num">${fShow(c.sickUsed)}</td><td class="num">${state.isBlank ? '—' : (c.sickAccrual * m).toFixed(2)}</td><td class="num">${fShow(c.sickUsed)}</td><td class="num font-bold">${fShow(c.sickNew)}</td></tr>
+                  <tr><td class="text-right font-semibold">ח.י במשמרת</td><td class="num">16.00</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                  <tr><td class="text-right font-semibold">ימי חל״ש</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border-t border-slate-300 px-4 py-2 text-[11px] text-slate-500 font-bold text-left">
+            עמוד 2 מתוך 3
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPage3(c) {
+      const hiddenCls = (state.view !== 'all' && state.view !== '3') ? 'hidden page-hidden-print' : '';
+      return `
+        <section id="page3" class="payslip-page ${hiddenCls}">
+          ${renderPageHeader(3)}
+          <div class="p-4 sm:p-5 space-y-5">
+
+            <!-- אישורי פקיד שומה -->
+            <div>
+              <div class="ps-section-title rounded-t-md">אישורי פקיד שומה ואחרים</div>
+              <table class="ps-table">
+                <thead><tr><th>תיאור</th><th class="w-24">מ-</th><th class="w-24">עד</th></tr></thead>
+                <tbody ${trAttrs('p3_approvals')}>
+                  <tr><td>מס מחושב כבעל הכנסה יחידה (דוגמה) ${dot()}</td><td class="num">${state.isBlank ? '—' : '01/2026'}</td><td class="num">${state.isBlank ? '—' : '12/2026'}</td></tr>
+                  <tr><td>אישור נקודות זיכוי / תיאום מס (דוגמה)</td><td class="num">${state.isBlank ? '—' : '01/2026'}</td><td class="num">${state.isBlank ? '—' : '12/2026'}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- נתונים נוספים עפ״י חוק הגנת השכר -->
+            <div>
+              <div class="ps-section-title rounded-t-md">נתונים נוספים עפ״י חוק הגנת השכר</div>
+              <div class="border border-slate-200 border-t-0 rounded-b-md divide-y divide-slate-200 text-xs">
+                <div ${trAttrs('p3_period')} class="p-3 flex justify-between items-center">
+                  <span>התקופה בעדה בוצע ניתוח נוכחות: ${dot()}</span>
+                  <strong class="num">${state.isBlank ? '—' : `01/${String(Math.max(1, c.month - 1)).padStart(2,'0')}/2026 – 30/${String(Math.max(1, c.month - 1)).padStart(2,'0')}/2026`}</strong>
+                </div>
+                <div ${trAttrs('p3_mahog')} class="p-3 flex justify-between items-center bg-amber-50/60">
+                  <span class="font-bold text-amber-950">שכר למחוג (בסיס לקופת גמל 216 — 7.5% מעסיק): ${dot()}</span>
+                  <strong class="num text-base font-extrabold text-amber-900">${fShow(c.gemelBase)} ₪</strong>
+                </div>
+                <div ${trAttrs('p3_all_ded')} class="p-3 flex justify-between items-center">
+                  <span>סך כל הניכויים בתלוש: ${dot()}</span>
+                  <strong class="num text-rose-700 font-bold">${fShow(c.totalAllDeductions)} ₪</strong>
+                </div>
+                <div ${trAttrs('p3_minwage')} class="p-3 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
+                  <span>שכר מינימום חוקי (2026): ${dot()}</span>
+                  <span class="font-bold">לחודש: <strong class="num">${f(STATUTORY.minWageMonthly)} ₪</strong> &nbsp;|&nbsp; לשעה: <strong class="num">${f(STATUTORY.minWageHourly)} ₪</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- הודעה לעובד -->
+            <div ${trAttrs('p3_msg')} class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 space-y-1.5">
+              <div class="font-bold text-slate-800 text-sm">הודעה לעובד (דוגמה כללית) ${dot()}</div>
+              <p><strong>מרכז משאבי אנוש ושכר (פיקטיבי):</strong> לשאלות בנושאי שכר, נוכחות, ותק ופרישה.</p>
+              <p><strong>מרכז פנסיה וגמל (פיקטיבי):</strong> לשאלות בנושאי פנסיה תקציבית, קופות גמל, קרן השתלמות וניוד פנסיוני.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border-t border-slate-300 px-4 py-2.5 flex flex-wrap justify-between items-center text-[11px] text-slate-500">
+            <span>תבנית הדגמה חינוכית בהשראת מבנה תלוש חילן · ללא נתונים אמיתיים</span>
+            <span class="font-bold">עמוד 3 מתוך 3</span>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAllPages() {
+      const c = computeAll();
+      document.getElementById('payslipContainer').innerHTML =
+        renderPage1(c) + renderPage2(c) + renderPage3(c);
+
+      const badge = document.getElementById('modeStatusBadge');
+      if (state.isBlank) {
+        badge.textContent = 'תבנית ריקה';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 border border-slate-600';
+      } else {
+        badge.textContent = 'מצב מחשבון פעיל';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CALCULATOR DRAWER UI
+    // -------------------------------------------------------------------------
+    function dInput(key, label, step = '1', type = 'number') {
+      if (type === 'checkbox') {
+        return `
+          <label class="flex items-center justify-between p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+            <span class="font-semibold text-slate-700">${label}</span>
+            <input type="checkbox" ${state.inputs[key] ? 'checked' : ''} onchange="updateInput('${key}', this.checked)" class="w-4 h-4 accent-blue-600" />
+          </label>
+        `;
+      }
+      return `
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">${label}</label>
+          <input type="number" step="${step}" value="${state.inputs[key]}" oninput="updateInput('${key}', this.value)"
+            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none num text-xs bg-white" />
+        </div>
+      `;
+    }
+
+    function renderDrawerBody() {
+      const el = document.getElementById('drawerBody');
+      if (state.drawerTab === 'base') {
+        el.innerHTML = `<div class="grid grid-cols-2 gap-2.5">
+          ${dInput('month', 'חודש שכר (1–12)', '1')}
+          ${dInput('scale', 'סולם שכר', '100')}
+          ${dInput('managerialPct', 'ת. תפקיד פיקודי (%)', '0.5')}
+          ${dInput('seniorityAmt', 'תוספת ותק (סכום)', '50')}
+          ${dInput('supp2016', 'ת. שקלית 2016', '10')}
+          ${dInput('supp2023', 'ת. שקלית 2023', '10')}
+          ${dInput('effort', 'תוספת מאמץ', '10')}
+          ${dInput('degreeA', 'גמול השתלמות א׳', '10')}
+          ${dInput('degreeB', 'גמול השתלמות ב׳', '10')}
+          ${dInput('recuperation', 'דמי הבראה חודשי (3303)', '50')}
+          ${dInput('standardHours', 'שעות תקן לשעה', '0.01')}
+          ${dInput('workDays', 'ימי עבודה', '1')}
+          ${dInput('vacationDays', 'ימי חופש', '0.5')}
+          ${dInput('sickDays', 'ימי מחלה', '0.5')}
+          ${dInput('trainingDays', 'ימי הדרכה', '1')}
+        </div>`;
+      } else if (state.drawerTab === 'var') {
+        el.innerHTML = `<div class="grid grid-cols-2 gap-2.5">
+          ${dInput('h110', 'שעות נוספות 110 (שעות)', '0.5')}
+          ${dInput('h112', 'עב. מיוחדות 112 (שעות)', '0.5')}
+          ${dInput('h120', 'חו״מ 120 (שעות)', '0.5')}
+          ${dInput('h129', 'תמריץ קסם 129 (שעות)', '0.5')}
+          ${dInput('h140', 'שעות משמרת 140 (שעות)', '1')}
+          ${dInput('d165', 'ימי משמרת בחופש (165)', '0.5')}
+          ${dInput('d164', 'ימי משמרת במחלה (164)', '0.5')}
+          ${dInput('standby028', 'תוספת כוננות (028)', '50')}
+          ${dInput('inc150', 'שכר עידוד (150)', '100')}
+          ${dInput('inc152', 'עידוד הדרכה (152)', '50')}
+          ${dInput('inc155', 'עידוד חופש (155)', '50')}
+          ${dInput('noAbs019', 'זיכוי אי היעדרות (019)', '50')}
+          ${dInput('d221', 'פדיון ח. שבועי 221 (ימים)', '0.5')}
+        </div>`;
+      } else if (state.drawerTab === 'exp') {
+        el.innerHTML = `<div class="grid grid-cols-2 gap-2.5">
+          ${dInput('phoneUnits', 'טלפון 031 (יחידות)', '10')}
+          ${dInput('carAmt', 'אחזקת רכב (034)', '100')}
+          ${dInput('mealOT', 'כלכלה ש״נ (070)', '10')}
+          ${dInput('mealNightUnits', 'כלכלה ערב/לילה (יחידות)', '1')}
+          ${dInput('milkUnits', 'תוספת חלב (יחידות)', '1')}
+          ${dInput('carLicense230', 'רישיון רכב (230)', '100')}
+          ${dInput('grossUp496', 'ברוטו לגילום (496)', '50')}
+          ${dInput('z244', 'זקיפת סלולרי (244)', '10')}
+          ${dInput('z331', 'זקיפת שי (331)', '10')}
+          ${dInput('z377', 'זקיפת טובין (377)', '10')}
+          ${dInput('z379', 'זקיפת ריזיקו (379)', '5')}
+          ${dInput('z395', 'זקיפת ארוחות (395)', '10')}
+          ${dInput('z1242', 'שווה כסף לגילום (1242)', '50')}
+          ${dInput('z2287', 'ז. ביטוח מחל/תאו (2287)', '10')}
+          ${dInput('z2396', 'ז. דמי חבר (2396 שלילי)', '10')}
+          ${dInput('z3159', 'נופש לגילום (3159)', '100')}
+          ${dInput('z3242', 'שווה כסף לגילום (3242)', '50')}
+        </div>`;
+      } else {
+        el.innerHTML = `<div class="grid grid-cols-2 gap-2.5">
+          ${dInput('creditsResident', 'נק׳ זיכוי תושב', '0.25')}
+          ${dInput('creditsExtra', 'נק׳ זיכוי נוספות', '0.25')}
+          ${dInput('budgetaryBaseOverride', 'בסיס תקציבית ידני (0=אוטו׳)', '100')}
+          ${dInput('khSupplement', 'תוספת משלימה לקה״ש', '50')}
+          ${dInput('gemelEmpPct', 'אחוז גמל עובד (216)', '0.5')}
+          ${dInput('gemelErPct', 'אחוז גמל מעסיק (216)', '0.5')}
+          ${dInput('fixed253', 'קבוע להפחתת גמל 253', '0.01')}
+          ${dInput('pensionFix2236', 'תיקון פנסיוני (2236)', '10')}
+          ${dInput('unionFeeAmt', 'דמי חבר הסתדרות', '10')}
+          ${dInput('breakfastQty', 'ארוחות בוקר (כמות)', '1')}
+          ${dInput('lunchQty', 'ארוחות צהריים (כמות)', '1')}
+          ${dInput('packedQty', 'ארוחות ארוזות (כמות)', '1')}
+          ${dInput('prevVacBal', 'יתרת חופש קודמת', '1')}
+          ${dInput('prevSickBal', 'יתרת מחלה קודמת', '1')}
+          <div class="col-span-2 space-y-1.5 pt-1">
+            ${dInput('healthPkg', 'חבילת ביטוח בריאות משלים (639+691)', '1', 'checkbox')}
+            ${dInput('dentalPkg', 'חבילת ביטוח שיניים (693+695)', '1', 'checkbox')}
+          </div>
+        </div>`;
+      }
+    }
+
+    function setDrawerTab(tab) {
+      state.drawerTab = tab;
+      document.querySelectorAll('.dtab').forEach(btn => {
+        const active = btn.dataset.dtab === tab;
+        btn.className = active
+          ? 'dtab py-2.5 border-b-2 border-blue-600 text-blue-700 bg-white cursor-pointer'
+          : 'dtab py-2.5 border-b-2 border-transparent text-slate-600 cursor-pointer';
+      });
+      renderDrawerBody();
+    }
+
+    function toggleDrawer() {
+      state.drawerOpen = !state.drawerOpen;
+      const drawer = document.getElementById('calcDrawer');
+      const bd = document.getElementById('calcDrawerBackdrop');
+      if (state.drawerOpen) {
+        drawer.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function updateInput(key, val) {
+      state.isBlank = false;
+      state.inputs[key] = (typeof val === 'boolean') ? val : (parseFloat(val) || 0);
+      renderAllPages();
+    }
+
+    function loadRoundExample() {
+      state.inputs = { ...ROUND_EXAMPLE_INPUTS };
+      state.isBlank = false;
+      renderDrawerBody();
+      renderAllPages();
+    }
+
+    function resetToBlank() {
+      state.inputs = { ...BLANK_INPUTS };
+      state.isBlank = true;
+      renderDrawerBody();
+      renderAllPages();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. VIEW, HIGHLIGHT, SEARCH & MODAL CONTROLS
+    // -------------------------------------------------------------------------
+    function setView(v) {
+      state.view = v;
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === v;
+        btn.className = active
+          ? 'view-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white whitespace-nowrap cursor-pointer'
+          : 'view-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer';
+      });
+      renderAllPages();
+    }
+
+    function setHighlight(hl) {
+      state.highlight = hl;
+      document.querySelectorAll('.hl-pill').forEach(btn => {
+        const active = btn.dataset.hl === hl;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-white', active);
+      });
+      renderAllPages();
+    }
+
+    function handleSearch(q) {
+      state.searchQuery = q;
+      renderAllPages();
+      if (q.trim().length > 1) {
+        const firstHit = document.querySelector('.search-hit');
+        if (firstHit) firstHit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function openExplainModal(key) {
+      const def = EXPLANATIONS[key];
+      if (!def) return;
+      state.activeModalKey = key;
+      const c = computeAll();
+
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-200 border border-blue-400/30">עמוד ${def.page}</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-200">${def.cat}</span>
+        <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-200">סמל: ${def.code}</span>
+      `;
+
+      const tagChip = (lbl, val) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+          <div class="text-[10px] text-slate-500">${lbl}</div>
+          <div class="text-xs font-bold ${val === 'כן' || val === 'כן (100%)' ? 'text-emerald-700' : (val === 'לא' || val === '—' ? 'text-slate-400' : 'text-amber-700')}">${val}</div>
+        </div>
+      `;
+
+      const liveHTML = (!state.isBlank && typeof def.live === 'function')
+        ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+             <div class="text-xs font-bold text-emerald-800 mb-1">חישוב חי לפי הנתונים שהוזנו:</div>
+             <div class="text-xs font-mono font-bold text-emerald-950">${def.live(c)}</div>
+           </div>`
+        : `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-xs text-slate-500 text-center">
+             התלוש במצב ריק. פתחו את <strong>"הזן נתוני בסיס"</strong> או לחצו על <strong>"מלא דוגמה עגולה"</strong> כדי לראות כאן את החישוב החי.
+           </div>`;
+
+      document.getElementById('modalContent').innerHTML = `
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">${def.title}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${def.desc}</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-blue-900 mb-1">נוסחת החישוב:</div>
+          <div class="text-xs text-blue-950 leading-relaxed">${def.formula}</div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          ${tagChip('מס הכנסה', def.tags.t)}
+          ${tagChip('ביטוח לאומי', def.tags.bl)}
+          ${tagChip('קופ״ג 216', def.tags.g216)}
+          ${tagChip('קה״ש 323', def.tags.kh)}
+          ${tagChip('רגיל 010', def.tags.r010)}
+        </div>
+        ${liveHTML}
+      `;
+
+      document.getElementById('explainModal').classList.remove('hidden');
+    }
+
+    function navigateModal(dir) {
+      const idx = EXPLANATION_KEYS.indexOf(state.activeModalKey);
+      if (idx === -1) return;
+      const nextIdx = (idx + dir + EXPLANATION_KEYS.length) % EXPLANATION_KEYS.length;
+      openExplainModal(EXPLANATION_KEYS[nextIdx]);
+    }
+
+    function closeExplainModal() {
+      document.getElementById('explainModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeExplainModal();
+        if (state.drawerOpen) toggleDrawer();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 9. INIT
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      renderDrawerBody();
+      renderAllPages();
+    };
+  </script>
+</body>
+</html>
